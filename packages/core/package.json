@@ -1,0 +1,15 @@
+{
+  "name": "@klevar/core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "md4x": "0.0.30",
+    "option-t": "56.1.2",
+    "pele": "1.13.0",
+    "shiki": "4.6.0",
+    "temml": "0.14.0"
+  }
+}

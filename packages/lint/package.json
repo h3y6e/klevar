@@ -1,0 +1,13 @@
+{
+  "name": "@klevar/lint",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/command.ts"
+  },
+  "dependencies": {
+    "@klevar/core": "workspace:*",
+    "gunshi": "1.0.0-rc.13",
+    "option-t": "56.1.2"
+  }
+}

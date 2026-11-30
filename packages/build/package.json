@@ -1,0 +1,18 @@
+{
+  "name": "@klevar/build",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/command.ts"
+  },
+  "dependencies": {
+    "@klevar/core": "workspace:*",
+    "@phosphor-icons/core": "2.1.1",
+    "gunshi": "1.0.0-rc.13",
+    "kiso.css": "1.2.4",
+    "option-t": "56.1.2",
+    "pele": "1.13.0",
+    "shiki": "4.6.0",
+    "temml": "0.14.0"
+  }
+}

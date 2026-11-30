@@ -1,0 +1,8 @@
+[fmt]
+printWidth = 120
+ignorePatterns = [".agents/", ".claude/", "docs/"]
+sortImports = true
+sortPackageJson = true
+
+[install]
+linker = "isolated"
