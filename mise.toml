@@ -1,6 +1,8 @@
 [tools]
 agent-browser = "0.44.0"
 bun = "1.4.5"
+jactionlint = "2.7.0"
+uv = "0.13.10"
 
 [tasks.build]
 usage = '''
@@ -27,3 +29,12 @@ for target in ${usage_target:-linux-x64 linux-arm64 linux-x64-musl linux-arm64-m
 done
 '''
 
+[tasks.okf]
+description = "Check a bundle with the official OKF v0.3 validator"
+usage = 'arg "[bundle]" default="docs"'
+run = """
+set -eu
+validate=$(mktemp)
+curl -fsSL -o "$validate" https://raw.githubusercontent.com/open-knowledge-format/open-knowledge-format/527e81aff55992be21507e97004286789126f88c/skills/okf-generate/scripts/validate.py
+uv run --no-project --with pyyaml==6.0.4 python -I "$validate" "$usage_bundle" --strict
+"""

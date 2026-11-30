@@ -1,0 +1,95 @@
+name: release
+on:
+  push:
+    branches: [main]
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  tagpr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: read
+    outputs:
+      tag: ${{ steps.tagpr.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - id: tagpr
+        uses: Songmu/tagpr@v1.22.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build:
+    needs: tagpr
+    if: needs.tagpr.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.3.0
+      - run: bun install --frozen-lockfile
+      - run: mise run dist
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  packslip:
+    needs: [tagpr, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: dist
+          path: dist
+      - id: packslip
+        uses: jdx/packslip@v1.11.5
+        with:
+          artifacts: dist/*.tar.xz dist/*.zip
+          bin: klevar
+          resources: |
+            skill/klevar-ingest=repo:skills/klevar-ingest
+            skill/klevar-query=repo:skills/klevar-query
+            skill/klevar-update=repo:skills/klevar-update
+          tag: ${{ needs.tagpr.outputs.tag }}
+          upload: false
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: packslip
+          path: ${{ steps.packslip.outputs.bundle }}
+          if-no-files-found: error
+
+  publish:
+    needs: [tagpr, packslip]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          path: assets
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.tagpr.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" assets/* --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"
