@@ -1,1 +1,69 @@
 # klevar
+
+[OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md) 形式で書いた出典付きの [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) を検査し、静的サイトとしてビルドする CLI
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/overview-dark.svg">
+  <img src=".github/assets/overview-light.svg" alt="人が選んだ出典をエージェントが klevar の Agent Skills で読み、klevar lint を通して OKF の Markdown にまとめ、klevar build でサイトにする流れ">
+</picture>
+
+## インストール
+
+```sh
+mise use packslip:github.com/h3y6e/klevar
+mise skills sync   # 同じバージョンの Agent Skills をリンクする
+```
+
+## 使い方
+
+```sh
+klevar init            # docs/ と AGENTS.md の wiki の節を用意する
+klevar lint            # docs/ を検査する
+klevar build           # docs/ を _site/ にビルドする
+klevar build --serve   # プレビューサーバーを起動する
+```
+
+## GitHub Pages
+
+```yaml
+# .github/workflows/pages.yml
+name: pages
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: klevar lint
+      - run: klevar build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+```
+
+## 開発
+
+設計判断は [`docs/`](docs/) にあります。`docs/` 自体も klevar で検査・ビルドする wiki です。
+
+```sh
+mise install
+bun install
+bun test
+bun check
+bun fmt
+mise run okf
+mise run build
+mise run dist [target...]
+```
