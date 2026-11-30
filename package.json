@@ -1,0 +1,13 @@
+{
+  "name": "klevar",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "devDependencies": {
+    "@klevar/cli": "workspace:*",
+    "@types/bun": "1.4.5"
+  }
+}

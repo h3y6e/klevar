@@ -1,0 +1,12 @@
+{
+  "name": "@klevar/init",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/command.ts"
+  },
+  "dependencies": {
+    "@klevar/core": "workspace:*",
+    "gunshi": "1.0.0-rc.13"
+  }
+}
