@@ -9,21 +9,28 @@ permissions: {}
 jobs:
   tagpr:
     runs-on: ubuntu-latest
+    environment: release
     timeout-minutes: 10
-    permissions:
-      contents: write
-      pull-requests: write
-      issues: read
+    permissions: {}
     outputs:
       tag: ${{ steps.tagpr.outputs.tag }}
     steps:
+      - id: app-token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: read
       - uses: actions/checkout@v7.0.1
         with:
+          token: ${{ steps.app-token.outputs.token }}
           persist-credentials: false
       - id: tagpr
         uses: Songmu/tagpr@v1.22.0
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 
   build:
     needs: tagpr
