@@ -4,3 +4,4 @@
 	versionFile = apps/cli/package.json
 	release = draft
 	changelog = false
+	calendarVersioning = YYYY.MM.MICRO
