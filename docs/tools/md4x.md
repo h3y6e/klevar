@@ -138,15 +138,15 @@ URL をそのまま書くと、前が空白か行頭のときだけリンクに�
 
 ### 拡張記法
 
-`{…}` の属性は、直前の要素に付く。MDC のコンポーネントには klevar が部品を割り当てていないので、中身だけが出るか、何も出ない。
+`{…}` の属性は、直前の要素に付く。
 
 ```md
-[属性付きのリンク](shiki.md){title="Shiki のページ"}、
-:badge[新着]、:target-current
+[属性付きのリンク](shiki.md){title="Shiki のページ"}
 ```
 
-[属性付きのリンク](shiki.md){title="Shiki のページ"}、
-:badge[新着]、:target-current
+[属性付きのリンク](shiki.md){title="Shiki のページ"}
+
+MDC のコンポーネントには klevar が部品を割り当てていないので、`:badge[新着]` や `:target-current` と書くと中身だけが出るか、何も出ない。lint はこれを `component-unrendered` のエラーにする。
 
 脚注と、ページ末尾の「出典」の描画は、このページ自身の脚注で確認できる。
 

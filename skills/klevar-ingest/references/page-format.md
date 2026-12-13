@@ -19,7 +19,7 @@ docs/                 # the bundle
 - A concept earns a file when it is referred to from more than one place or asked about more than once.
 - Links are relative Markdown links. A link to a page not yet written is legal and is not by itself a reason to write it.
 - Write only what GitHub renders as is: frontmatter, relative links, GFM tables, footnotes and alerts, `$` math, `mermaid` code blocks.
-- Wrap an identifier such as `:target-current` in backticks: before a line end or punctuation, klevar reads it as a component and drops it.
+- Wrap an identifier such as `:target-current` in backticks: before a line end, space, punctuation, or `]`, klevar reads it as a component and drops it, and `klevar lint` reports `component-unrendered`.
 
 ## Frontmatter
 

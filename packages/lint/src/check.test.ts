@@ -476,6 +476,42 @@ describe("コードの言語", () => {
   });
 });
 
+describe("MDC コンポーネント", () => {
+  test("本文にコンポーネントがあるページを検査すると、その記法を示して component-unrendered を報告する", async () => {
+    // Arrange
+    const files = {
+      "a.md": page(
+        "type: Concept",
+        "[A と :target-current](x.md)、:badge[see :icon[x]]\n\n::note\n#title\nhi\n\n> ::template\n> x\n> ::\n::\n\n::template\nhi\n::",
+      ),
+    };
+    // Act
+    const { diagnostics } = unwrapOk(await check(wiki({ ...files, "x.md": page("type: Concept") })));
+    // Assert
+    expect(diagnostics.map((d) => [d.code, d.severity, d.message.split(" is ")[0]])).toEqual([
+      ["klevar(component-unrendered)", "error", ":target-current"],
+      ["klevar(component-unrendered)", "error", ":badge"],
+      ["klevar(component-unrendered)", "error", ":icon"],
+      ["klevar(component-unrendered)", "error", ":note"],
+      ["klevar(component-unrendered)", "error", ":template"],
+      ["klevar(component-unrendered)", "error", ":template"],
+    ]);
+  });
+
+  test("拡張記法とバッククォートで囲んだ識別子を検査すると、何も報告しない", async () => {
+    // Arrange
+    const body = [
+      "# A\n\n> [!NOTE]\n> n\n\n- [ ] t\n\n| a |\n|---|\n| b |",
+      "==m== ~~s~~ $x$ [s]{.y} ![i](a.png){width=3} <kbd>k</kbd>  \n`:target-current`, :smile:, 10:30 and a:b <!-- c -->\n\n<!-- d -->",
+    ].join("\n\n");
+    const files = { "a.md": page("type: Concept", body), "a.png": "" };
+    // Act
+    const result = await codes(files);
+    // Assert
+    expect(result).toEqual([]);
+  });
+});
+
 describe("フィールド", () => {
   test("同じ type の大半のページにあるキーを持たないページを検査すると、field-missing を報告する", async () => {
     // Arrange
