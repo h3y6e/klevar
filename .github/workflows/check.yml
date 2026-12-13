@@ -19,6 +19,7 @@ jobs:
       - uses: github/gh-actions-lock@verify/v0.5.1
       - uses: jdx/mise-action@v5.3.0
       - run: bun install --frozen-lockfile
+      - run: bun install --lockfile-only && git diff --exit-code bun.lock
       - run: bun fmt --check
       - run: bun check
       - run: bun test
