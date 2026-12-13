@@ -346,7 +346,7 @@ function element(node: ComarkElement, context: Context): string {
   const inner = () => toHtml(children, context);
   switch (tag) {
     case null:
-      return inner();
+      return "";
     case "html":
       return children.join("");
     case "a": {

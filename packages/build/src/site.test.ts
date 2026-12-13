@@ -291,6 +291,15 @@ describe("本文", () => {
     expect([page.match(/<math[ >]/g)?.length, page.includes('display="block"')]).toEqual([2, true]);
   });
 
+  test("HTML コメントは本文にもコメントとしても出力されず、前後の文はそのまま残る", async () => {
+    // Arrange
+    const dir = wiki({ "a.md": "# A\n\n<!-- block note -->\n\na <!-- inline note --> b" });
+    // Act
+    const page = text(unwrapOk(await renderSite(dir)).get("a.html"));
+    // Assert
+    expect([page.includes("note"), page.includes("<p>a  b</p>")]).toEqual([false, true]);
+  });
+
   test("連続する引用は 1 つの上付き文字にまとまり、カンマで区切られる", async () => {
     // Arrange
     const dir = wiki({
