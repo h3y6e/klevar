@@ -48,6 +48,7 @@ export const RULES = {
   "link-target-missing": "error",
   "mermaid-invalid": "error",
   "math-invalid": "error",
+  "component-unrendered": "error",
   "okf-version-missing": "warning",
   "field-missing": "warning",
   "type-unlike-directory": "warning",
@@ -83,6 +84,11 @@ const GITHUB_REF = /^https:\/\/github\.com\/[^/]+\/[^/]+\/(?:blob|tree)\/([^/]+)
 const SHA = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i;
 const FOOTNOTE = /\[\^([^\]\s]+)\]/g;
 const VERBATIM = new Set(["code", "pre", "math", "math-display", "html"]);
+const NATIVE = new Set([
+  ...["p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "ul", "ol", "li", "hr", "br", "pre", "code", "html"],
+  ...["em", "strong", "del", "mark", "a", "img", "span", "table", "thead", "tbody", "tr", "th", "td"],
+  ...["math", "math-display", "footnote-ref", "footnotes", "footnote", "alert"],
+]);
 
 export async function check(bundle: string): Promise<Result<{ diagnostics: Diagnostic[]; files: number }, Failure>> {
   const missing = directoryFailure(bundle, "klevar lint <bundle-dir>");
@@ -120,6 +126,7 @@ export async function check(bundle: string): Promise<Result<{ diagnostics: Diagn
     else checkFrontmatter(page, report);
     checkFootnotes(page, report);
     checkCode(page, report);
+    checkComponents(page.nodes, page, report);
     return page;
   });
   const known = knownPaths([...files, ...tagPaths(pages.flatMap((page) => tagsOf(page.data)))]);
@@ -306,4 +313,19 @@ function all(page: Page, tag: string) {
 function typeOf(page: Page) {
   const type = page.data?.type;
   return typeof type === "string" && type !== "" ? type : undefined;
+}
+
+function checkComponents(nodes: ComarkNode[], page: Page, report: Report, slots = false) {
+  for (const node of nodes) {
+    if (typeof node === "string") continue;
+    const [tag, , ...children] = node;
+    const native = tag === null || NATIVE.has(tag) || (slots && tag === "template");
+    if (!native)
+      report(
+        page,
+        "component-unrendered",
+        `:${tag} is an MDC component, which klevar does not render; wrap it in backticks to show it as text`,
+      );
+    checkComponents(children, page, report, !native);
+  }
 }

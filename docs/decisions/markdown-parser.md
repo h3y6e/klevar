@@ -21,9 +21,9 @@ sources:
 
 # 本文の解析は md4x に任せ、frontmatter は Bun.YAML で読む
 
-本文の Markdown は [md4x](../tools/md4x.md) の `parseAST` で解析し、md4x が解釈する記法をそのまま klevar の仕様とする。md4x は [GFM](https://github.github.com/gfm/) に加えて、数式、脚注、`==mark==`、インライン属性、MDC（[Comark](https://comark.dev)）のコンポーネントを解釈し、これらを無効にする設定はない。[^md4x-readme] そのため `:target-current` のような識別子は、行末や句読点の前に書くとコンポーネントとして解釈されて消える。バッククォートで囲んで避ける。
+本文の Markdown は [md4x](../tools/md4x.md) の `parseAST` で解析し、md4x が解釈する記法をそのまま klevar の仕様とする。md4x は [GFM](https://github.github.com/gfm/) に加えて、数式、脚注、`==mark==`、インライン属性、MDC（[Comark](https://comark.dev)）のコンポーネントを解釈し、これらを無効にする設定はない。[^md4x-readme] そのため `:target-current` のような識別子は、行末や空白、句読点、`]` の前に書くとコンポーネントとして解釈されて消える。バッククォートで囲んで避ける。
 
-klevar はコンポーネントに部品を割り当てない。将来割り当てる場合も、build に独自コードを足さず、部品の定義を `packages/` の別パッケージに切り出す。
+klevar はコンポーネントに部品を割り当てない。将来割り当てる場合も、build に独自コードを足さず、部品の定義を `packages/` の別パッケージに切り出す。部品のないコンポーネントは build で中身だけになるか消えるので、lint は本文のコンポーネントを `component-unrendered` のエラーにする。
 
 frontmatter の `title` と `description` は、本文と同じ記法の問題を持ち込まないよう、Markdown として解釈せずに書いたとおり表示する。
 
