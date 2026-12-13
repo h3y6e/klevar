@@ -28,6 +28,9 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           persist-credentials: false
+      - uses: jdx/mise-action@v5.3.0
+        with:
+          install_args: bun
       - id: tagpr
         uses: Songmu/tagpr@v1.22.0
         env:
