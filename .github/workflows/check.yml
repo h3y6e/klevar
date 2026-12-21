@@ -21,7 +21,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun install --lockfile-only && git diff --exit-code bun.lock
       - run: bun fmt --check
-      - run: bun lint
+      - run: bun lint --max-warnings 0
       - run: bun check
       - run: bun test
       - run: arbitre
