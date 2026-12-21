@@ -1,7 +1,7 @@
 ---
 type: Tool
 title: "Temml"
-description: "LaTeX を MathML Core に変換する軽量ライブラリ。数式の描画と検査に使う"
+description: "LaTeX を MathML Core に変換する軽量ライブラリ"
 resource: https://github.com/ronkok/Temml/tree/4ffdf0e56577c426375d0b2818f8895edb5e5030
 tags: [markdown, rendering]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T13:56:04Z }
@@ -15,10 +15,6 @@ sources:
 # Temml
 
 LaTeX を [MathML Core](https://w3c.github.io/mathml-core/) に変換する軽量な JavaScript のユーティリティである。[^temml-readme] システムフォントも使えるが、Chromium ではその描画にバグがあるので、[Latin Modern](https://www.gust.org.pl/projects/e-foundry/latin-modern) のほうが適している。[^temml-readme]
-
-## klevar での使い方
-
-core が数式を MathML にする。変換できない式は lint では `math-invalid` になり、build では元の式のままコードとして表示する。
 
 ## 描画例
 

@@ -24,10 +24,6 @@ sources:
 
 アニメーションの進行を、時間ではなくスクロール位置に結びつける CSS の仕組みである。[^mdn-sda] `animation-timeline` に `scroll()` を指定すると、ルート要素、最も近いスクローラー、要素自身のいずれかのスクロールの進行がタイムラインになる。[^mdn-animation-timeline] `animation-range` は、タイムライン上でアニメーションが始まる位置と終わる位置を指定する。[^mdn-animation-range]
 
-## klevar での使い方
-
-サイドバーのページ一覧の上下端をマスクでフェードさせ、端に着いた側のフェードを消す。未対応のブラウザではマスクを付けない。
-
 [^mdn-sda]: [CSS scroll-driven animations - MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations)
 [^mdn-animation-timeline]: [animation-timeline - MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-timeline)
 [^mdn-animation-range]: [animation-range - MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-range)

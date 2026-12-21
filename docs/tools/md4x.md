@@ -1,24 +1,47 @@
 ---
 type: Tool
 title: "md4x"
-description: "WASM 版の Markdown パーサー。本文を AST にして HTML 生成の入力にする"
+description: "md4c を基にした、WASM 版の Markdown パーサー兼レンダラー"
 resource: https://github.com/unjs/md4x/tree/adc9733320f3e994261c8851dedefb76dabed74d
 tags: [markdown, rendering]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T13:56:04Z }
+generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T07:51:25Z }
 sources:
   - id: md4x-readme
     resource: https://github.com/unjs/md4x/blob/adc9733320f3e994261c8851dedefb76dabed74d/README.md
     title: "md4x README"
     x-klevar-accessed: 2026-11-07
+  - id: words-readme
+    resource: https://github.com/pierrecomputer/pierre/blob/b049b9ee1c074351a57af3815024dfe504224bbf/packages/words/README.md
+    title: "Words README"
+    x-klevar-accessed: 2026-11-19
+  - id: words-architecture
+    resource: https://github.com/pierrecomputer/pierre/blob/b049b9ee1c074351a57af3815024dfe504224bbf/packages/words/ARCHITECTURE.md
+    title: "Words Architecture"
+    x-klevar-accessed: 2026-11-19
 ---
 
 # md4x
 
 [mity/md4c](https://github.com/mity/md4c) を基にした、高速で小さい Markdown のパーサー兼レンダラーである。[^md4x-readme] [CommonMark](https://commonmark.org) に準拠し、[GFM](https://github.github.com/gfm/) のテーブル・タスクリスト・取り消し線・自動リンク・アラートに加えて、LaTeX 数式、脚注、インライン属性を扱う。[^md4x-readme] `parseAST` は [Comark](https://comark.dev) の AST を返し、`md4x/standalone` は WASM を埋め込んだ単体で動く ES モジュールである。[^md4x-readme]
 
-## klevar での使い方
+## 拡張記法を無効にできない
 
-core が本文を `parseAST` で AST にし、build と lint が同じ AST を使う。数式は [Temml](temml.md)、コードブロックは [Shiki](shiki.md)、`mermaid` ブロックは [Pele](pele.md) に渡す。理由は [本文の解析は md4x に任せる](../decisions/markdown-parser.md) を参照。
+md4x が解釈する数式、脚注、`==mark==`、インライン属性、MDC のコンポーネントは、無効にする設定がない。[^md4x-readme] そのため `:target-current` のような識別子は、行末や空白、句読点、`]` の前に書くとコンポーネントとして解釈され、部品が割り当てられていなければ消える。バッククォートで囲めば避けられる。解析後に記法を文字に戻そうとしても、`{#id}` のように元の文字列を復元できないものがある。
+
+AST は元の文書での位置を持たない。
+
+## frontmatter の YAML
+
+md4x の YAML パーサーは、不正な YAML でもエラーを出さずに値を変えて返す。たとえば `title: Foo: bar` は `{"title":"Foo"}` になる。正しい YAML では、1004 ページすべてで [`Bun.YAML`](https://bun.com/docs/runtime/yaml) と結果が一致し、速さもほぼ同じだった。
+
+## ほかのパーサーとの比較
+
+1004 ページの解析にかかった時間は、md4x が 46ms、[markdown-it](https://github.com/markdown-it/markdown-it) が 95ms、[micromark](https://github.com/micromark/micromark)（[mdast](https://github.com/syntax-tree/mdast)）が 1273ms だった。
+
+- markdown-it は GFM の拡張をプラグインで足すので GitHub の描画と完全には一致せず、AST への変換に加えて 5〜6 個のプラグインが要る。
+- micromark は GFM の仕様に最も忠実だった。
+- [Bun.markdown](https://bun.com/docs/runtime/markdown) は脚注とアラートに対応していない。
+- [@pierre/words](https://github.com/pierrecomputer/pierre/tree/b049b9ee1c074351a57af3815024dfe504224bbf/packages/words) は [CommonMark](https://commonmark.org) と GFM だけを解釈し、[^words-readme] 構文木を作らずに HTML か ANSI を直接書き出す。[^words-architecture] アラートには対応していない。
 
 ## 描画例
 
@@ -146,8 +169,10 @@ URL をそのまま書くと、前が空白か行頭のときだけリンクに�
 
 [属性付きのリンク](shiki.md){title="Shiki のページ"}
 
-MDC のコンポーネントには klevar が部品を割り当てていないので、`:badge[新着]` や `:target-current` と書くと中身だけが出るか、何も出ない。lint はこれを `component-unrendered` のエラーにする。
+MDC のコンポーネントは、部品を割り当てていなければ、`:badge[新着]` や `:target-current` と書くと中身だけが出るか、何も出ない。
 
 脚注と、ページ末尾の「出典」の描画は、このページ自身の脚注で確認できる。
 
 [^md4x-readme]: [md4x README](https://github.com/unjs/md4x/blob/adc9733320f3e994261c8851dedefb76dabed74d/README.md)
+[^words-readme]: [Words README](https://github.com/pierrecomputer/pierre/blob/b049b9ee1c074351a57af3815024dfe504224bbf/packages/words/README.md)
+[^words-architecture]: [Words Architecture](https://github.com/pierrecomputer/pierre/blob/b049b9ee1c074351a57af3815024dfe504224bbf/packages/words/ARCHITECTURE.md)
