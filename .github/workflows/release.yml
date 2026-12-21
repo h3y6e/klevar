@@ -17,7 +17,7 @@ jobs:
       tag: ${{ steps.tagpr.outputs.tag }}
     steps:
       - id: app-token
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
@@ -28,11 +28,11 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           persist-credentials: false
-      - uses: jdx/mise-action@v5.3.0
+      - uses: jdx/mise-action@v5.6.2
         with:
           install_args: bun
       - id: tagpr
-        uses: Songmu/tagpr@v1.22.0
+        uses: Songmu/tagpr@v1.22.1
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 
@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@v5.3.0
+      - uses: jdx/mise-action@v5.6.2
       - run: bun install --frozen-lockfile
       - run: mise run dist
       - uses: actions/upload-artifact@v7.0.2
@@ -70,7 +70,7 @@ jobs:
           name: dist
           path: dist
       - id: packslip
-        uses: jdx/packslip@v1.11.5
+        uses: jdx/packslip@v1.12.1
         with:
           artifacts: dist/*.tar.xz dist/*.zip
           bin: klevar

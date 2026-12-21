@@ -1,8 +1,8 @@
 [tools]
-agent-browser = "0.44.0"
-bun = "1.4.5"
-jactionlint = "2.7.0"
-uv = "0.13.10"
+agent-browser = "0.45.1"
+arbitre = "3.1.0"
+bun = "1.5.0"
+uv = "0.14.0"
 
 [tasks.build]
 usage = '''
@@ -36,5 +36,5 @@ run = """
 set -eu
 validate=$(mktemp)
 curl -fsSL -o "$validate" https://raw.githubusercontent.com/open-knowledge-format/open-knowledge-format/527e81aff55992be21507e97004286789126f88c/skills/okf-generate/scripts/validate.py
-uv run --no-project --with pyyaml==6.0.4 python -I "$validate" "$usage_bundle" --strict
+uv run --no-project --with pyyaml==6.0.5 python -I "$validate" "$usage_bundle" --strict
 """
