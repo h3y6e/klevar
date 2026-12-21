@@ -52,7 +52,7 @@ import {
   type ShikiTransformer,
 } from "shiki";
 import { createOnigurumaEngine } from "shiki/engine/oniguruma";
-import temmlFont from "temml/dist/Temml.woff2" with { type: "file" };
+import temmlFont from "temml/dist/Temml.woff2" with { type: "bytes" };
 
 import style from "./site.css" with { type: "text" };
 import kiso from "kiso.css" with { type: "text" };
@@ -153,7 +153,7 @@ export async function renderSite(bundle: string, { live = false } = {}): Promise
     "_klevar/style.css",
     `${kiso}\n${temmlStyle}\n:root { --sans: ${FONTS.sans}; --mono: ${FONTS.mono}; }\n${style}`,
   );
-  site.set("_klevar/Temml.woff2", await Bun.file(temmlFont).bytes());
+  site.set("_klevar/Temml.woff2", temmlFont);
   return createOk(site);
 }
 

@@ -9,7 +9,7 @@ usage = '''
 flag "--target <target>" help="Bun target without the bun- prefix; defaults to this machine"
 flag "--outfile <outfile>" default="build/klevar"
 '''
-run = 'bun build apps/cli/src/main.ts --compile --minify --bytecode --format=esm ${usage_target:+--target="bun-$usage_target"} --outfile "$usage_outfile"'
+run = 'bun build apps/cli/src/main.ts --compile --minify --bytecode --trim --format=esm ${usage_target:+--target="bun-$usage_target"} --outfile "$usage_outfile"'
 
 [tasks.dist]
 usage = '''

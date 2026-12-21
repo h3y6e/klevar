@@ -263,7 +263,7 @@ describe("本文", () => {
     // Act
     const page = text(unwrapOk(await renderSite(dir)).get("a.html"));
     // Assert
-    const tags = new Set([...page.matchAll(/<([a-zA-Z][\w-]*)/g)].map((m) => m[1]!));
+    const tags = new Set([...page.matchAll(/<([a-zA-Z][\w-]*)/g)].map((m) => m[1]));
     expect([...tags].filter((tag) => !STANDARD_ELEMENTS.has(tag))).toEqual([]);
   });
 

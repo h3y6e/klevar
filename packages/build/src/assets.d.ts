@@ -7,8 +7,8 @@ declare module "pele/global" {
   export default text;
 }
 declare module "*.woff2" {
-  const path: string;
-  export default path;
+  const bytes: Uint8Array<ArrayBuffer>;
+  export default bytes;
 }
 declare module "*.svg" {
   const text: string;

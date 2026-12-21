@@ -190,7 +190,7 @@ function checkFootnotes(page: Page, report: Report) {
     const source = sourceFor(sources, label);
     if (!source) report(page, "footnote-source-unknown", `Footnote [^${label}] matches no sources[].id`);
     const resource = source?.resource;
-    const links = (elementsByTag(children as ComarkNode[]).get("a") ?? []).map(([, { href }]) => String(href));
+    const links = (elementsByTag(children).get("a") ?? []).map(([, { href }]) => String(href));
     if (typeof resource === "string" && links.length > 0 && !links.some((l) => sameUrl(l, resource))) {
       report(
         page,

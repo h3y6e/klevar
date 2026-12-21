@@ -9,3 +9,8 @@ linker = "isolated"
 
 [lint]
 ignorePatterns = [".agents/", ".claude/", "docs/"]
+typeAware = true
+
+[lint.rules]
+"@typescript-eslint/no-base-to-string" = "off"
+"@typescript-eslint/restrict-template-expressions" = "off"
