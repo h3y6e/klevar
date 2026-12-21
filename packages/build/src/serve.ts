@@ -6,7 +6,7 @@ import { tryCatchIntoResult } from "option-t/plain_result/try_catch";
 
 import { renderSite, type Site } from "./site.ts";
 
-export async function preview(dir: string, initial: Site, port: number) {
+export function preview(dir: string, initial: Site, port: number) {
   let site = initial;
   const clients = new Set<ReadableStreamDefaultController>();
   const hosts = new Set<string>();
