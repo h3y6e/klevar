@@ -26,6 +26,7 @@ Run `klevar lint`, then read the pages for what it cannot decide:
 - Claims a newer source overturned.
 - Pages no other page or index links to: search the bundle for each page's file name.
 - Pages that drifted from the source they cite.
+- Pages or passages that describe the repository's own code or design: its behavior, specs, or conventions.
 
 The source is the truth when fixing. A finding is a defect in a page, not a demand for a new one. Report every finding, or "none found".
 
