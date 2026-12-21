@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { bundle } from "@klevar/core/testing";
 import { isErr, unwrapErr, unwrapOk } from "option-t/plain_result";
 
-import { check, RULES } from "./check.ts";
+import { check } from "./check.ts";
 
 const SHA = "0123456789abcdef0123456789abcdef01234567";
 

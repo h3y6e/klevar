@@ -15,7 +15,6 @@ import {
   isTagName,
   knownPaths,
   linkTarget,
-  outPath,
   reservedBy,
   splitUrl,
   TAG,

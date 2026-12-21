@@ -334,7 +334,7 @@ describe("本文", () => {
     // Act
     const page = text(unwrapOk(await renderSite(dir)).get("a.html"));
     // Assert
-    expect(page).toMatch(/<figure class="mermaid" data-source="flowchart LR\n  A --&gt; B\n"><svg/);
+    expect(page).toContain(`<figure class="mermaid" data-source="flowchart LR\n  A --&gt; B\n"><svg`);
   });
 
   test("自動再読み込みのスクリプトは配信時だけ追加される", async () => {

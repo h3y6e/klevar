@@ -6,3 +6,6 @@ sortPackageJson = true
 
 [install]
 linker = "isolated"
+
+[lint]
+ignorePatterns = [".agents/", ".claude/", "docs/"]
