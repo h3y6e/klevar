@@ -6,14 +6,14 @@ license: MIT
 
 # Ingesting a Source
 
-The wiki is cited pages compiled from sources the human picks. The agent does the bookkeeping: cross-references, freshness, contradictions.
+The wiki is what was learned by investigating things outside the code: claims cited from sources the human picks, and one's own measurements and comparisons. The wiki does not describe the repository's own code or design: prose not bound to the code goes stale without anyone noticing. The agent does the bookkeeping: cross-references, freshness, contradictions.
 
 ## Before You Start
 
 - Run `klevar --version` and `klevar lint --help`; trust them over this file.
 - With no wiki yet, run `klevar init` and declare page types in `AGENTS.md` as the first pages need them.
 - Read the wiki section of `AGENTS.md` (the bundle directory and page types) and the bundle's `index.md`.
-- Sources sit upstream of the implementation: specifications, decisions, vendor documents, meeting notes. The repository's own code and pull requests are never a source; a disagreement with the code is a finding about the code.
+- Sources live outside the repository: external specifications and standards, vendor and library documentation, papers and articles, notes from meetings and conversations. The repository's own code and pull requests are never a source; a disagreement with the code is a finding about the code.
 
 ## Steps
 

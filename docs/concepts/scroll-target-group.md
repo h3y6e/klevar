@@ -20,9 +20,5 @@ sources:
 
 `scroll-target-group: auto` は、要素を scroll marker group のコンテナにする CSS プロパティである。コンテナの中でフラグメント識別子を持つ `<a>` が scroll marker になり、いま表示されているスクロール先を指すリンクを強調できる。[^mdn-scroll-target-group] そのリンクは `:target-current` 疑似クラスで選べる。[^mdn-target-current] MDN はどちらも実験的機能として載せている。[^mdn-scroll-target-group][^mdn-target-current]
 
-## klevar での使い方
-
-ページ内の目次の `ul` に付け、表示中の見出しのリンクを強調する。広い画面では、このリンクの横に [CSS アンカー位置指定](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning) で同じ高さの線を引く。
-
 [^mdn-scroll-target-group]: [scroll-target-group - MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-target-group)
 [^mdn-target-current]: [`:target-current` - MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:target-current)

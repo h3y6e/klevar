@@ -547,7 +547,7 @@ describe("検査の連鎖", () => {
     // Arrange
     const files = {
       "a.md": page(
-        "type: ADR\nsources:\n  - { id: user, resource: 'x との会話', author: 'human:x' }",
+        "type: Meeting\nsources:\n  - { id: user, resource: 'x との会話', author: 'human:x' }",
         "Claim.[^user]\n\n[^user]: Said so.",
       ),
     };

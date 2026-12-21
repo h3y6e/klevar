@@ -1,6 +1,6 @@
 # klevar
 
-[OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md) 形式で書いた出典付きの [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) を検査し、静的サイトとしてビルドする CLI
+技術調査の結果を出典付きで纏める [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) のための CLI。[OKF v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md) 形式で書いた wiki を検査し、静的サイトとしてビルドする。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/overview-dark.svg">
@@ -64,7 +64,7 @@ jobs:
 
 ## 開発
 
-設計判断は [`docs/`](docs/) にあります。`docs/` 自体も klevar で検査・ビルドする wiki です。
+[`docs/`](docs/) 自体も klevar の wiki です。
 
 ```sh
 mise install
