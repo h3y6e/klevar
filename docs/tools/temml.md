@@ -2,14 +2,15 @@
 type: Tool
 title: "Temml"
 description: "LaTeX を MathML Core に変換する軽量ライブラリ"
-resource: https://github.com/ronkok/Temml/tree/4ffdf0e56577c426375d0b2818f8895edb5e5030
+resource: https://github.com/ronkok/Temml/tree/abf3a71247c3b7a7469f533da7025c5dfa6b7056
 tags: [markdown, rendering]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T13:56:04Z }
+verified: { by: claude-code/claude-opus-5-6, at: 2026-12-23T08:53:22Z }
 sources:
   - id: temml-readme
-    resource: https://github.com/ronkok/Temml/blob/4ffdf0e56577c426375d0b2818f8895edb5e5030/README.md
+    resource: https://github.com/ronkok/Temml/blob/abf3a71247c3b7a7469f533da7025c5dfa6b7056/README.md
     title: "Temml README"
-    x-klevar-accessed: 2026-11-07
+    x-klevar-accessed: 2026-12-23
 ---
 
 # Temml
@@ -32,4 +33,4 @@ $$
 \int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
 $$
 
-[^temml-readme]: [Temml README](https://github.com/ronkok/Temml/blob/4ffdf0e56577c426375d0b2818f8895edb5e5030/README.md)
+[^temml-readme]: [Temml README](https://github.com/ronkok/Temml/blob/abf3a71247c3b7a7469f533da7025c5dfa6b7056/README.md)

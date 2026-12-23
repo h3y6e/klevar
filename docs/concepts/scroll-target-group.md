@@ -5,15 +5,16 @@ description: "ページ内リンクの集まりを scroll marker group にし、
 resource: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-target-group
 tags: [css, html]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T13:56:04Z }
+verified: { by: claude-code/claude-opus-5-6, at: 2026-12-23T08:53:22Z }
 sources:
   - id: mdn-scroll-target-group
     resource: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-target-group
     title: "scroll-target-group - MDN"
-    x-klevar-accessed: 2026-11-07
+    x-klevar-accessed: 2026-12-23
   - id: mdn-target-current
     resource: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:target-current
     title: ":target-current - MDN"
-    x-klevar-accessed: 2026-11-07
+    x-klevar-accessed: 2026-12-23
 ---
 
 # `scroll-target-group` と `:target-current`

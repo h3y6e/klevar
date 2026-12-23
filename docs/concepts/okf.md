@@ -6,15 +6,16 @@ description: "エージェントが書き続けるナレッジを、YAML frontma
 resource: https://github.com/open-knowledge-format/open-knowledge-format
 tags: [markdown]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T07:41:17Z }
+verified: { by: claude-code/claude-opus-5-6, at: 2026-12-23T08:53:22Z }
 sources:
   - id: okf
     resource: https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md
     title: "Open Knowledge Format (OKF) v0.3"
-    x-klevar-accessed: 2026-11-30
+    x-klevar-accessed: 2026-12-23
   - id: validate
     resource: https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/skills/okf-generate/scripts/validate.py
     title: "OKF validate.py"
-    x-klevar-accessed: 2026-12-21
+    x-klevar-accessed: 2026-12-23
 ---
 
 # Open Knowledge Format (OKF)

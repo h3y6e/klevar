@@ -4,20 +4,20 @@ title: "md4x"
 description: "md4c を基にした、WASM 版の Markdown パーサー兼レンダラー"
 resource: https://github.com/unjs/md4x/tree/adc9733320f3e994261c8851dedefb76dabed74d
 tags: [markdown, rendering]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T07:51:25Z }
+generated: { by: claude-code/claude-opus-5-6, at: 2026-12-23T08:53:22Z }
 sources:
   - id: md4x-readme
     resource: https://github.com/unjs/md4x/blob/adc9733320f3e994261c8851dedefb76dabed74d/README.md
     title: "md4x README"
-    x-klevar-accessed: 2026-11-07
+    x-klevar-accessed: 2026-12-23
   - id: words-readme
-    resource: https://github.com/pierrecomputer/pierre/blob/b049b9ee1c074351a57af3815024dfe504224bbf/packages/words/README.md
+    resource: https://github.com/pierrecomputer/pierre/blob/7451d26e6909d79d6a4611165d6694d11f9e9d2e/packages/words/README.md
     title: "Words README"
-    x-klevar-accessed: 2026-11-19
+    x-klevar-accessed: 2026-12-23
   - id: words-architecture
-    resource: https://github.com/pierrecomputer/pierre/blob/b049b9ee1c074351a57af3815024dfe504224bbf/packages/words/ARCHITECTURE.md
+    resource: https://github.com/pierrecomputer/pierre/blob/7451d26e6909d79d6a4611165d6694d11f9e9d2e/packages/words/ARCHITECTURE.md
     title: "Words Architecture"
-    x-klevar-accessed: 2026-11-19
+    x-klevar-accessed: 2026-12-23
 ---
 
 # md4x
@@ -41,7 +41,7 @@ md4x の YAML パーサーは、不正な YAML でもエラーを出さずに値
 - markdown-it は GFM の拡張をプラグインで足すので GitHub の描画と完全には一致せず、AST への変換に加えて 5〜6 個のプラグインが要る。
 - micromark は GFM の仕様に最も忠実だった。
 - [Bun.markdown](https://bun.com/docs/runtime/markdown) は脚注とアラートに対応していない。
-- [@pierre/words](https://github.com/pierrecomputer/pierre/tree/b049b9ee1c074351a57af3815024dfe504224bbf/packages/words) は [CommonMark](https://commonmark.org) と GFM だけを解釈し、[^words-readme] 構文木を作らずに HTML か ANSI を直接書き出す。[^words-architecture] アラートには対応していない。
+- [@pierre/words](https://github.com/pierrecomputer/pierre/tree/7451d26e6909d79d6a4611165d6694d11f9e9d2e/packages/words) は既定では [CommonMark](https://commonmark.org) と GFM だけを解釈し、数式は `math` オプションで有効にする。[^words-readme] 構文木を作らずに HTML か ANSI を直接書き出す。[^words-architecture] アラートには対応していない。
 
 ## 描画例
 
@@ -174,5 +174,5 @@ MDC のコンポーネントは、部品を割り当てていなければ、`:ba
 脚注と、ページ末尾の「出典」の描画は、このページ自身の脚注で確認できる。
 
 [^md4x-readme]: [md4x README](https://github.com/unjs/md4x/blob/adc9733320f3e994261c8851dedefb76dabed74d/README.md)
-[^words-readme]: [Words README](https://github.com/pierrecomputer/pierre/blob/b049b9ee1c074351a57af3815024dfe504224bbf/packages/words/README.md)
-[^words-architecture]: [Words Architecture](https://github.com/pierrecomputer/pierre/blob/b049b9ee1c074351a57af3815024dfe504224bbf/packages/words/ARCHITECTURE.md)
+[^words-readme]: [Words README](https://github.com/pierrecomputer/pierre/blob/7451d26e6909d79d6a4611165d6694d11f9e9d2e/packages/words/README.md)
+[^words-architecture]: [Words Architecture](https://github.com/pierrecomputer/pierre/blob/7451d26e6909d79d6a4611165d6694d11f9e9d2e/packages/words/ARCHITECTURE.md)
