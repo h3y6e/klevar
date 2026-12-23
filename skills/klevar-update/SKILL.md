@@ -45,6 +45,7 @@ Run `klevar lint`, then read the pages for what it cannot decide:
 - Pages no other page or index links to: search the bundle for each page's file name.
 - Concepts that sources or other pages call by a name their page does not list in `x-klevar-synonyms`.
 - Pages that drifted from the source they cite.
+- Claims about something outside the repository that have neither a citation nor a statement that they are one's own measurement or comparison: check each against the thing it describes, then cite, correct, or report it.
 - Pages or passages that describe the repository's own code or design: its behavior, specs, or conventions.
 
 The source is the truth when fixing. A finding is a defect in a page, not a demand for a new one. Report every finding, or "none found".
