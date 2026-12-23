@@ -2,60 +2,66 @@ import { dirname, join, relative } from "node:path";
 
 import {
   bundleFiles,
+  collisions,
   directoryFailure,
   type Failure,
   INDEX,
-  isConcept,
+  isAgents,
   isIndex,
   isLog,
-  isPage,
-  isTagName,
+  isRaw,
   knownPaths,
   linkTarget,
-  LOG,
-  outPath,
-  reservedBy,
-  TAG,
-  tagPaths,
-  tagsOf,
 } from "@klevar/core/bundle";
 import { languageOf } from "@klevar/core/languages";
 import {
   codeBlock,
   type ComarkElement,
   type ComarkNode,
-  elementsByTag,
+  entriesOf,
+  type Frontmatter,
+  isConcept,
+  isMapping,
+  isRendered,
+  isSource,
   math,
   mermaid,
   normalizeLabel,
-  readPages,
+  publishedFiles,
+  readMarkdown,
+  sameLabel,
   sourceFor,
   sourcesOf,
+  typeOf,
 } from "@klevar/core/markdown";
+import { isActor, isDate, parseTimestamp, STATUSES } from "@klevar/core/values";
 import type { Nullable } from "option-t/nullable";
 import { createErr, createOk, isErr, type Result } from "option-t/plain_result";
 
 export const RULES = {
   "frontmatter-invalid": "error",
-  "type-reserved": "error",
-  "tag-invalid": "error",
   "reserved-file-invalid": "error",
-  "path-reserved": "error",
-  "footnote-undefined": "error",
-  "footnote-source-unknown": "error",
-  "footnote-resource-mismatch": "error",
-  "source-resource-missing": "error",
-  "link-target-missing": "error",
+  "output-collision": "error",
   "mermaid-invalid": "error",
   "math-invalid": "error",
   "component-unrendered": "error",
   "okf-version-missing": "warning",
-  "field-missing": "warning",
-  "type-unlike-directory": "warning",
+  "okf-version-unquoted": "warning",
   "not-a-concept": "warning",
+  "type-unlike-directory": "warning",
+  "status-unknown": "warning",
+  "superseded-by-unused": "warning",
+  "timestamp-invalid": "warning",
+  "actor-invalid": "warning",
+  "required-key-missing": "warning",
+  "source-resource-missing": "warning",
+  "source-id-duplicate": "warning",
   "source-unused": "warning",
-  "path-field-unresolved": "warning",
   "source-not-permalink": "warning",
+  "footnote-undefined": "warning",
+  "footnote-source-unknown": "warning",
+  "link-target-missing": "warning",
+  "path-field-unresolved": "warning",
   "code-language-unknown": "warning",
 } as const;
 
@@ -71,13 +77,13 @@ export type Diagnostic = {
 type Page = {
   file: string;
   source: string;
-  data: Nullable<Record<string, unknown>>;
+  data: Nullable<Frontmatter>;
   nodes: ComarkNode[];
   elements: Map<string, ComarkElement[]>;
 };
 type Report = (page: { file: string }, rule: Rule, message: string) => void;
 
-const NOT_A_CONCEPT = "No `type` in frontmatter, so this file is copied as is instead of becoming a page";
+const NOT_A_CONCEPT = "No `type` in frontmatter, so this file does not become a page";
 const MAJORITY = 0.8;
 const MIN_GROUP = 3;
 const GITHUB_REF = /^https:\/\/github\.com\/[^/]+\/[^/]+\/(?:blob|tree)\/([^/]+)\//;
@@ -94,7 +100,6 @@ export async function check(bundle: string): Promise<Result<{ diagnostics: Diagn
   const missing = directoryFailure(bundle, "klevar lint <bundle-dir>");
   if (missing) return createErr(missing);
   const files = bundleFiles(bundle);
-  const sources = files.filter(isPage);
   const diagnostics: Diagnostic[] = [];
   const report: Report = (page, rule, message) =>
     diagnostics.push({
@@ -104,77 +109,159 @@ export async function check(bundle: string): Promise<Result<{ diagnostics: Diagn
       filename: relative(process.cwd(), page.file),
     });
 
-  for (const file of files) {
-    const out = outPath(file);
-    const owner = reservedBy(out);
-    if (!owner) continue;
-    const written = out === file ? "" : ` is written to ${out}, which`;
-    report({ file: join(bundle, file) }, "path-reserved", `${file}${written} conflicts with ${owner}`);
-  }
-
-  const pages = (await readPages(bundle, sources)).map(({ source, frontmatter, nodes, elements }): Page => {
-    const page = {
-      file: join(bundle, source),
-      source,
-      data: isErr(frontmatter) ? null : frontmatter.val,
-      nodes,
-      elements,
-    };
+  const pages = (await readMarkdown(bundle, files)).map(({ source, frontmatter, nodes, elements }) => {
+    const data = isErr(frontmatter) ? null : frontmatter.val;
+    const page: Page = { file: join(bundle, source), source, data, nodes, elements };
     if (isErr(frontmatter)) report(page, "frontmatter-invalid", frontmatter.err);
-    else if (!isConcept(source)) checkReserved(page, report);
-    else if (!page.data) report(page, "not-a-concept", NOT_A_CONCEPT);
-    else checkFrontmatter(page, report);
+    if (isIndex(source) || isLog(source)) checkReserved(page, report);
+    else if (isConcept(source, data)) checkConcept(page, report);
+    else if (!isErr(frontmatter) && !isRaw(source) && !isAgents(source)) report(page, "not-a-concept", NOT_A_CONCEPT);
+    return page;
+  });
+  const rendered = pages.filter((page) => isRendered(page.source, page.data));
+  const sources = new Set(rendered.map((page) => page.source));
+  for (const { file, message } of collisions(publishedFiles(files, sources), sources)) {
+    report({ file: join(bundle, file) }, "output-collision", message);
+  }
+  const known = knownPaths(files);
+  for (const page of rendered) {
     checkFootnotes(page, report);
     checkCode(page, report);
     checkComponents(page.nodes, page, report);
-    return page;
-  });
-  const known = knownPaths([...files, ...tagPaths(pages.flatMap((page) => tagsOf(page.data)))]);
-  for (const page of pages) {
     checkLinks(page, known, report);
+  }
+  const concepts = rendered.filter((page) => !isIndex(page.source));
+  for (const page of concepts) {
+    checkCitations(page, report);
     checkPathFields(page, known, report);
   }
-  const concepts = pages.filter((page) => isConcept(page.source));
-  checkFields(concepts, report);
   checkDirectoryTypes(concepts, report);
   checkVersion(bundle, pages, report);
   diagnostics.sort((a, b) => a.filename.localeCompare(b.filename));
-  return createOk({ diagnostics, files: sources.length });
+  return createOk({ diagnostics, files: pages.length });
 }
 
-function checkFrontmatter(page: Page, report: Report) {
-  const type = typeOf(page);
-  if (!type) return report(page, "not-a-concept", NOT_A_CONCEPT);
-  for (const tag of tagsOf(page.data).filter((t) => !isTagName(t))) {
-    report(page, "tag-invalid", `Tag ${tag} cannot be a page name under tags/; avoid index, . and .. and /`);
+function checkConcept(page: Page, report: Report) {
+  const data = page.data!;
+  const { status, superseded_by, generated, stale_after, usage_window } = data;
+  if (status !== undefined && !STATUSES.includes(status)) {
+    report(page, "status-unknown", `status ${show(status)} is not draft, stable, or deprecated`);
   }
-  if (type === TAG) report(page, "type-reserved", `type ${TAG} is reserved for klevar's tag pages`);
-  for (const source of sourcesOf(page.data)) {
-    if (typeof source.resource !== "string" || source.resource === "") {
-      report(
-        page,
-        "source-resource-missing",
-        `source ${source.id} has no resource; describe it in words if it has no URI`,
-      );
+  if (superseded_by !== undefined && status !== "deprecated") {
+    report(page, "superseded-by-unused", "superseded_by has a meaning only with status: deprecated");
+  }
+  if (generated !== undefined) checkEntry(page, "generated", generated, ["by"], report);
+  const verified = entriesOf(data, "verified");
+  for (const [i, event] of verified.entries()) checkEntry(page, `verified[${i}]`, event, ["by", "at"], report);
+  checkSources(page, report);
+
+  const sources = entriesOf(data, "sources").filter(isMapping);
+  const windows: [string, unknown][] = [
+    ["usage_window", usage_window],
+    ...sources.map((s): [string, unknown] => [`source ${s.id} usage_window`, s.usage_window]),
+  ];
+  for (const [field, window] of windows) {
+    if (window !== undefined) checkEntry(page, field, window, ["from", "to"], report);
+  }
+  const timestamps: [string, unknown][] = [
+    ["generated.at", isMapping(generated) ? generated.at : undefined],
+    ...verified.map((v, i): [string, unknown] => [`verified[${i}].at`, isMapping(v) ? v.at : undefined]),
+    ["stale_after", stale_after],
+    ...sources.map((s): [string, unknown] => [`source ${s.id} last_modified`, s.last_modified]),
+    ...windows.flatMap(([field, window]): [string, unknown][] =>
+      isMapping(window)
+        ? [
+            [`${field}.from`, window.from],
+            [`${field}.to`, window.to],
+          ]
+        : [],
+    ),
+  ];
+  for (const [field, value] of timestamps) {
+    if (value === undefined || parseTimestamp(value) !== undefined) continue;
+    report(
+      page,
+      "timestamp-invalid",
+      `${field} ${show(value)} is neither a date-time with an offset (2026-06-30T14:00:00Z) nor a date (2026-06-30)`,
+    );
+  }
+
+  const actors: [string, unknown][] = [
+    ["generated.by", isMapping(generated) ? generated.by : undefined],
+    ...verified.map((v, i): [string, unknown] => [`verified[${i}].by`, isMapping(v) ? v.by : undefined]),
+    ...sources.map((s): [string, unknown] => [`source ${s.id} author`, s.author]),
+  ];
+  for (const [field, value] of actors) {
+    if (value === undefined || isActor(value)) continue;
+    report(page, "actor-invalid", `${field} ${show(value)} is neither <producer>/<version> nor <scheme>:<id>`);
+  }
+
+  if (typeOf(data) !== "Attested Computation") return;
+  checkEntry(page, "Attested Computation", data, ["runtime"], report);
+  for (const [i, parameter] of entriesOf(data, "parameters").entries()) {
+    checkEntry(page, `parameters[${i}]`, parameter, ["name", "type"], report);
+  }
+}
+
+const show = (value: unknown) => (typeof value === "string" ? value : JSON.stringify(value));
+
+function checkEntry(page: Page, name: string, entry: unknown, required: string[], report: Report) {
+  const missing = required.filter((key) => !isMapping(entry) || entry[key] === undefined);
+  if (missing.length > 0) report(page, "required-key-missing", `${name} has no ${missing.join(" or ")}`);
+}
+
+function checkSources(page: Page, report: Report) {
+  const ids = new Set<string>();
+  for (const [i, source] of entriesOf(page.data, "sources").entries()) {
+    const id = isMapping(source) ? source.id : undefined;
+    const name = id === undefined ? `sources[${i}]` : `source ${id}`;
+    if (id !== undefined) {
+      const label = normalizeLabel(String(id));
+      if (ids.has(label)) report(page, "source-id-duplicate", `${name} shares its id with another source`);
+      ids.add(label);
     }
-    const ref = typeof source.resource === "string" ? GITHUB_REF.exec(source.resource)?.[1] : undefined;
+    if (!isSource(source)) {
+      report(page, "source-resource-missing", `${name} has no resource; describe it in words if it has no URI`);
+      continue;
+    }
+    const ref = GITHUB_REF.exec(source.resource)?.[1];
     if (ref && !SHA.test(ref)) {
-      report(page, "source-not-permalink", `source ${source.id} points to ref ${ref} instead of a commit SHA`);
+      report(page, "source-not-permalink", `${name} points to ref ${ref} instead of a commit SHA`);
     }
   }
 }
 
 function checkReserved(page: Page, report: Report) {
-  if (isIndex(page.source) && page.source !== INDEX && page.data) {
-    report(page, "reserved-file-invalid", `${INDEX} below the bundle root takes no frontmatter`);
+  if (isIndex(page.source)) {
+    if (page.source !== INDEX && page.data) {
+      report(page, "reserved-file-invalid", `${INDEX} below the bundle root takes no frontmatter`);
+    }
+    return;
   }
-  if (isLog(page.source) && page.data) report(page, "reserved-file-invalid", `${LOG} takes no frontmatter`);
+  if (page.data) report(page, "reserved-file-invalid", "log.md takes no frontmatter");
+  for (const node of page.nodes) {
+    if (typeof node === "string" || node[0] !== "h2") continue;
+    const [, , ...children] = node;
+    const [date] = children;
+    if (children.length === 1 && typeof date === "string" && isDate(date.trim())) continue;
+    const heading = textOf(children);
+    report(page, "reserved-file-invalid", `Date heading "${heading}" of log.md is not YYYY-MM-DD`);
+  }
 }
+
+const textOf = (nodes: ComarkNode[]): string =>
+  nodes.map((node) => (typeof node === "string" ? node : textOf(node.slice(2) as ComarkNode[]))).join("");
 
 function checkVersion(bundle: string, pages: Page[], report: Report) {
   const root = pages.find((page) => page.source === INDEX);
-  if (typeof root?.data?.okf_version === "string") return;
-  report({ file: join(bundle, INDEX) }, "okf-version-missing", `${INDEX} at the bundle root declares no okf_version`);
+  const version = root?.data?.okf_version;
+  if (typeof version === "string") return;
+  const file = { file: join(bundle, INDEX) };
+  if (version === undefined) {
+    report(file, "okf-version-missing", `${INDEX} at the bundle root declares no okf_version`);
+  } else {
+    report(file, "okf-version-unquoted", `okf_version ${show(version)} is not a string; quote it`);
+  }
 }
 
 function checkFootnotes(page: Page, report: Report) {
@@ -183,26 +270,19 @@ function checkFootnotes(page: Page, report: Report) {
       report(page, "footnote-undefined", `Footnote ${ref} has no definition`);
     }
   }
-  if (!page.data) return;
-  const sources = sourcesOf(page.data);
-  for (const [, props, ...children] of all(page, "footnote")) {
-    const label = String(props.label);
-    const source = sourceFor(sources, label);
-    if (!source) report(page, "footnote-source-unknown", `Footnote [^${label}] matches no sources[].id`);
-    const resource = source?.resource;
-    const links = (elementsByTag(children).get("a") ?? []).map(([, { href }]) => String(href));
-    if (typeof resource === "string" && links.length > 0 && !links.some((l) => sameUrl(l, resource))) {
-      report(
-        page,
-        "footnote-resource-mismatch",
-        `Footnote [^${label}] links to ${links[0]}, which does not match the source resource ${resource}`,
-      );
+}
+
+function checkCitations(page: Page, report: Report) {
+  const sources = entriesOf(page.data, "sources").filter(isMapping);
+  for (const [, { label }] of all(page, "footnote")) {
+    if (!sourceFor(sources, String(label))) {
+      report(page, "footnote-source-unknown", `Footnote [^${label}] matches no sources[].id`);
     }
   }
-  const referenced = new Set(all(page, "footnote-ref").map(([, { label }]) => normalizeLabel(String(label))));
-  for (const source of sources) {
-    if (typeof source.id === "string" && !referenced.has(normalizeLabel(source.id))) {
-      report(page, "source-unused", `source ${source.id} is not cited by any footnote`);
+  const references = all(page, "footnote-ref");
+  for (const { id } of sources) {
+    if (id !== undefined && !references.some(([, { label }]) => sameLabel(label, id))) {
+      report(page, "source-unused", `source ${id} is not cited by any footnote`);
     }
   }
 }
@@ -238,20 +318,16 @@ function checkPathFields(page: Page, known: Set<string>, report: Report) {
     ["executor.resource", nested("executor")],
     ["attester.resource", nested("attester")],
     ...sourcesOf(data)
-      .filter((s) => typeof s.resource === "string" && !/\s/.test(s.resource))
+      .filter((s) => !/\s/.test(s.resource))
       .map((s): [string, unknown] => [`source ${s.id} resource`, s.resource]),
   ];
   for (const [field, value] of fields) {
     if (typeof value !== "string") continue;
     const target = linkTarget(value, page.source);
-    if (isErr(target) || (target.val !== null && !target.val.startsWith("../") && !known.has(target.val))) {
+    if (isErr(target) || (target.val !== null && !known.has(target.val))) {
       report(page, "path-field-unresolved", `${field} ${value} is neither a URL nor a file in the bundle`);
     }
   }
-}
-
-function sameUrl(a: string, b: string) {
-  return (URL.parse(a)?.href ?? a) === (URL.parse(b)?.href ?? b);
 }
 
 function checkCode(page: Page, report: Report) {
@@ -270,49 +346,26 @@ function checkCode(page: Page, report: Report) {
   }
 }
 
-function checkFields(pages: Page[], report: Report) {
-  const typed = pages.filter((page) => typeOf(page));
-  for (const [type, group] of Map.groupBy(typed, (page) => typeOf(page)!)) {
-    for (const [key, count] of majorities(group, (page) => Object.keys(page.data!))) {
-      for (const page of group) {
-        if (key in page.data!) continue;
-        report(page, "field-missing", `"${key}" is missing; ${count} of ${group.length} pages of type ${type} have it`);
-      }
-    }
-  }
-}
-
 function checkDirectoryTypes(pages: Page[], report: Report) {
-  const typed = pages.filter((page) => typeOf(page));
-  for (const [dir, group] of Map.groupBy(typed, (page) => dirname(page.file))) {
-    for (const [major, count] of majorities(group, (page) => [typeOf(page)!])) {
+  for (const [dir, group] of Map.groupBy(pages, (page) => dirname(page.file))) {
+    if (group.length < MIN_GROUP) continue;
+    for (const [major, { length }] of Map.groupBy(group, (page) => typeOf(page.data)!)) {
+      if (length / group.length < MAJORITY) continue;
       for (const page of group) {
-        const type = typeOf(page)!;
+        const type = typeOf(page.data)!;
         if (type === major) continue;
         report(
           page,
           "type-unlike-directory",
-          `type ${type} differs from ${major}, which ${count} of ${group.length} pages in ${relative(process.cwd(), dir) || "."} use`,
+          `type ${type} differs from ${major}, which ${length} of ${group.length} pages in ${relative(process.cwd(), dir) || "."} use`,
         );
       }
     }
   }
 }
 
-function majorities(group: Page[], values: (page: Page) => string[]): [string, number][] {
-  if (group.length < MIN_GROUP) return [];
-  const counts = new Map<string, number>();
-  for (const page of group) for (const value of values(page)) counts.set(value, (counts.get(value) ?? 0) + 1);
-  return [...counts].filter(([, count]) => count / group.length >= MAJORITY);
-}
-
 function all(page: Page, tag: string) {
   return page.elements.get(tag) ?? [];
-}
-
-function typeOf(page: Page) {
-  const type = page.data?.type;
-  return typeof type === "string" && type !== "" ? type : undefined;
 }
 
 function checkComponents(nodes: ComarkNode[], page: Page, report: Report, slots = false) {

@@ -60,24 +60,6 @@ describe("frontmatter", () => {
     expect(result).toEqual([]);
   });
 
-  test("index という名前のタグを持つページを検査すると、tag-invalid を報告する", async () => {
-    // Arrange
-    const files = { "a.md": page("type: Concept\ntags: [index, ok]") };
-    // Act
-    const result = await codes(files);
-    // Assert
-    expect(result).toEqual(["klevar(tag-invalid)"]);
-  });
-
-  test("予約済みの type Tag を宣言したページを検査すると、type-reserved を報告する", async () => {
-    // Arrange
-    const files = { "a.md": page("type: Tag") };
-    // Act
-    const result = await codes(files);
-    // Assert
-    expect(result).toEqual(["klevar(type-reserved)"]);
-  });
-
   test("最上位の index.md が okf_version を宣言していないと、検査で okf-version-missing を報告する", async () => {
     // Arrange
     const files = { "index.md": "# Wiki\n", "a.md": page("type: Concept") };
@@ -105,25 +87,16 @@ describe("frontmatter", () => {
     expect(result).toEqual(["klevar(reserved-file-invalid)"]);
   });
 
-  test("予約済みの tags ディレクトリ配下にページがあると、検査で path-reserved を報告する", async () => {
-    // Arrange
-    const files = { "tags/a.md": page("type: Concept") };
-    // Act
-    const result = await codes(files);
-    // Assert
-    expect(result).toEqual(["klevar(path-reserved)"]);
-  });
-
-  test("_klevar ディレクトリ配下にページ以外のファイルがあると、検査で path-reserved を報告する", async () => {
+  test("_klevar ディレクトリ配下にページ以外のファイルがあると、検査で output-collision を報告する", async () => {
     // Arrange
     const files = { "_klevar/a.txt": "x" };
     // Act
     const result = await codes(files);
     // Assert
-    expect(result).toEqual(["klevar(path-reserved)"]);
+    expect(result).toEqual(["klevar(output-collision)"]);
   });
 
-  test("404.html で始まるだけの名前のファイルを検査しても、path-reserved を報告しない", async () => {
+  test("404.html で始まるだけの名前のファイルを検査しても、output-collision を報告しない", async () => {
     // Arrange
     const files = { "404.html.bak": "x" };
     // Act
@@ -132,13 +105,13 @@ describe("frontmatter", () => {
     expect(result).toEqual([]);
   });
 
-  test("404.md にページがあると、検査で path-reserved を報告する", async () => {
+  test("404.md にページがあると、検査で output-collision を報告する", async () => {
     // Arrange
     const files = { "404.md": page("type: Concept") };
     // Act
     const result = await codes(files);
     // Assert
-    expect(result).toEqual(["klevar(path-reserved)"]);
+    expect(result).toEqual(["klevar(output-collision)"]);
   });
 
   test("type のない Markdown を検査すると、not-a-concept を報告する", async () => {
@@ -150,15 +123,6 @@ describe("frontmatter", () => {
     expect(result).toEqual(["klevar(not-a-concept)"]);
   });
 
-  test("raw/ 配下のファイルと AGENTS.md を検査しても、ページとして扱わない", async () => {
-    // Arrange
-    const files = { "a.md": page("type: Concept"), "raw/x.md": "# x", "AGENTS.md": "# schema" };
-    // Act
-    const { diagnostics, files: count } = unwrapOk(await check(wiki(files)));
-    // Assert
-    expect([diagnostics, count]).toEqual([[], 2]);
-  });
-
   test("空の frontmatter を検査すると、type のない Markdown として扱う", async () => {
     // Arrange
     const files = { "a.md": "---\n---\n# A\n" };
@@ -166,6 +130,157 @@ describe("frontmatter", () => {
     const result = await codes(files);
     // Assert
     expect(result).toEqual(["klevar(not-a-concept)"]);
+  });
+});
+
+describe("適合しないバンドル", () => {
+  test.each([
+    ["閉じる --- のない frontmatter", { "a.md": "---\ntype: Concept\n\n# A\n" }, "frontmatter-invalid"],
+    [
+      "フローマッピングの中の重複キー",
+      { "a.md": page("type: Concept\ngenerated: { by: a/b, by: c/d }") },
+      "frontmatter-invalid",
+    ],
+    ["自分自身を含むエイリアス", { "a.md": page("type: Concept\nx-a: &a { b: *a }") }, "frontmatter-invalid"],
+    ["raw/ 配下の壊れた frontmatter", { "raw/a.md": page("title: a: b") }, "frontmatter-invalid"],
+    ["AGENTS.md の壊れた frontmatter", { "AGENTS.md": page("title: a: b") }, "frontmatter-invalid"],
+    ["YYYY-MM-DD でない log.md の日付見出し", { "log.md": "# Log\n\n## 2026/05/22\n" }, "reserved-file-invalid"],
+    ["存在しない日付の log.md の見出し", { "log.md": "# Log\n\n## 2026-02-30\n" }, "reserved-file-invalid"],
+    ["2 つのファイルの同じ出力先", { "a.md": page("type: Concept"), "a.html": "" }, "output-collision"],
+  ])("%s を検査すると、エラーを報告する", async (_, files, rule) => {
+    // Arrange
+    const dir = wiki(files);
+    // Act
+    const { diagnostics } = unwrapOk(await check(dir));
+    // Assert
+    expect(diagnostics.map((d): string[] => [d.code, d.severity])).toEqual([[`klevar(${rule})`, "error"]]);
+  });
+});
+
+describe("適合するバンドル", () => {
+  test.each([
+    ["スラッシュを含むタグと index というタグ", { "a.md": page("type: Concept\ntags: [a/b, index, ..]") }],
+    ["type Tag のページ", { "a.md": page("type: Tag") }],
+    ["tags/ 配下のページ", { "tags/a.md": page("type: Concept") }],
+    [
+      "日付ごとの見出しと、引用の中の見出しを持つ log.md",
+      { "log.md": "# Log\n\n> ## Note\n\n## 2026-05-22\n\n* Added.\n\n## 2026-05-15\n" },
+    ],
+    ["type のない raw/ 配下のファイルと AGENTS.md", { "raw/x.md": "# x [^y]", "AGENTS.md": "# schema" }],
+  ])("%s を検査しても、何も報告しない", async (_, files) => {
+    // Arrange
+    const dir = files;
+    // Act
+    const result = await codes(dir);
+    // Assert
+    expect(result).toEqual([]);
+  });
+
+  test("raw/ 配下のファイルや AGENTS.md に type があると、concept として検査する", async () => {
+    // Arrange
+    const body = page("type: Concept\nstatus: old");
+    const files = { "raw/x.md": body, "AGENTS.md": body };
+    // Act
+    const result = await codes(files);
+    // Assert
+    expect(result).toEqual(["klevar(status-unknown)", "klevar(status-unknown)"]);
+  });
+
+  test("壊れたリンク、resource のない source、対応する source のない脚注を検査すると、警告だけを報告する", async () => {
+    // Arrange
+    const files = { "a.md": page("type: Concept\nsources: [{ id: s }]", "[x](x.pdf)[^s][^t][^u]\n\n[^s]: S\n[^t]: T") };
+    // Act
+    const { diagnostics } = unwrapOk(await check(wiki(files)));
+    // Assert
+    expect(diagnostics.map((d): string[] => [d.code, d.severity]).sort()).toEqual([
+      ["klevar(footnote-source-unknown)", "warning"],
+      ["klevar(footnote-undefined)", "warning"],
+      ["klevar(link-target-missing)", "warning"],
+      ["klevar(source-resource-missing)", "warning"],
+    ]);
+  });
+});
+
+describe("仕様が定める値", () => {
+  const verified = (event: string) => `verified:\n  - ${event}`;
+  const source = (keys: string) => `sources:\n  - { id: s, resource: a b, ${keys} }`;
+
+  test.each([
+    ["語彙にない status", "status: archived", "status-unknown"],
+    ["deprecated でないページの superseded_by", "superseded_by: a.md", "superseded-by-unused"],
+    ["日時として読めない stale_after", "stale_after: next week", "timestamp-invalid"],
+    ["オフセットのない generated.at", "generated: { by: a/b, at: 2026-06-30T14:00:00 }", "timestamp-invalid"],
+    ["存在しない日付の verified の at", verified("{ by: a/b, at: 2026-02-30 }"), "timestamp-invalid"],
+    ["日時として読めない last_modified", source("last_modified: 2026"), "timestamp-invalid"],
+    ["日時として読めない usage_window", "usage_window: { from: 2026-06-01, to: June }", "timestamp-invalid"],
+    ["to のない usage_window", "usage_window: { from: 2026-06-01 }", "required-key-missing"],
+    ["マッピングでない usage_window", "usage_window: 2026", "required-key-missing"],
+    ["at のない verified", verified("{ by: a/b }"), "required-key-missing"],
+    ["by のない verified", verified("{ at: 2026-06-30 }"), "required-key-missing"],
+    ["by のない generated", "generated: { at: 2026-06-30 }", "required-key-missing"],
+    ["形式に合わない generated.by", "generated: { by: alice }", "actor-invalid"],
+    ["形式に合わない verified の by", verified("{ by: Alice B, at: 2026-06-30 }"), "actor-invalid"],
+    ["形式に合わない author", source("author: alice"), "actor-invalid"],
+  ])("%s を検査すると、警告を報告する", async (_, frontmatter, rule) => {
+    // Arrange
+    const dir = wiki({ "a.md": page(`type: Concept\n${frontmatter}`, "A.[^s]\n\n[^s]: S") });
+    // Act
+    const { diagnostics } = unwrapOk(await check(dir));
+    // Assert
+    expect(
+      diagnostics.map((d): string[] => [d.code, d.severity]).filter(([c]) => c !== "klevar(footnote-source-unknown)"),
+    ).toEqual([[`klevar(${rule})`, "warning"]]);
+  });
+
+  test("仕様どおりの値を検査しても、何も報告しない", async () => {
+    // Arrange
+    const frontmatter = [
+      "type: Concept",
+      "status: deprecated",
+      "superseded_by: /b.md",
+      "stale_after: 2026-09-23",
+      'generated: { by: agent/model, at: "2026-06-20T22:53:05.123+09:00" }',
+      'verified: { by: "human:alice", at: 2026-06-25T09:00:00Z }',
+      "sources: { id: 1, resource: a b, author: 'team:x', last_modified: 2026-05-30 }",
+      "usage_window: { from: 2026-06-01, to: 2026-06-30 }",
+    ].join("\n");
+    const files = { "a.md": page(frontmatter, "A.[^1]\n\n[^1]: S"), "b.md": page("type: Concept") };
+    // Act
+    const result = await codes(files);
+    // Assert
+    expect(result).toEqual([]);
+  });
+
+  test("同じ id の source が 2 つあると、検査で source-id-duplicate を報告する", async () => {
+    // Arrange
+    const files = {
+      "a.md": page("type: Concept\nsources: [{ id: s, resource: a b }, { id: s, resource: c d }]", "A.[^s]\n\n[^s]: S"),
+    };
+    // Act
+    const result = await codes(files);
+    // Assert
+    expect(result).toEqual(["klevar(source-id-duplicate)"]);
+  });
+
+  test("Attested Computation に runtime や parameters の name と type がないと、検査で足りないキーを示す", async () => {
+    // Arrange
+    const files = { "a.md": page("type: Attested Computation\nparameters: [{ required: true }]") };
+    // Act
+    const { diagnostics } = unwrapOk(await check(wiki(files)));
+    // Assert
+    expect(diagnostics.map((d) => [d.code, d.severity, d.message])).toEqual([
+      ["klevar(required-key-missing)", "warning", "Attested Computation has no runtime"],
+      ["klevar(required-key-missing)", "warning", "parameters[0] has no name or type"],
+    ]);
+  });
+
+  test("okf_version が引用符で囲まれていないと、検査で okf-version-missing ではなく okf-version-unquoted を報告する", async () => {
+    // Arrange
+    const files = { "index.md": "---\nokf_version: 0.3\n---\n" };
+    // Act
+    const result = await codes(files);
+    // Assert
+    expect(result).toEqual(["klevar(okf-version-unquoted)"]);
   });
 });
 
@@ -217,37 +332,6 @@ describe("脚注", () => {
     expect(diagnostics.map((d) => [d.code, d.message])).toEqual([
       ["klevar(source-unused)", "source a is not cited by any footnote"],
     ]);
-  });
-
-  test("脚注の定義が source の resource にリンクしているとき、検査で何も報告しない", async () => {
-    // Arrange
-    const files = {
-      "a.md": page(cited("s"), "Claim.[^s]\n\n[^s]: [S](https://example.com/s), see [T](https://example.com/t)"),
-    };
-    // Act
-    const result = await codes(files);
-    // Assert
-    expect(result).toEqual([]);
-  });
-
-  test("脚注の定義が source の resource をパーセントエンコードして書いているとき、検査で何も報告しない", async () => {
-    // Arrange
-    const files = {
-      "a.md": page(cited("s", "https://example.com/a b.md"), "Claim.[^s]\n\n[^s]: [S](https://example.com/a%20b.md)"),
-    };
-    // Act
-    const result = await codes(files);
-    // Assert
-    expect(result).toEqual([]);
-  });
-
-  test("脚注の定義が source の resource 以外にしかリンクしていないとき、検査で footnote-resource-mismatch を報告する", async () => {
-    // Arrange
-    const files = { "a.md": page(cited("s"), "Claim.[^s]\n\n[^s]: [S](https://example.com/old)\n    continued.") };
-    // Act
-    const result = await codes(files);
-    // Assert
-    expect(result).toEqual(["klevar(footnote-resource-mismatch)"]);
   });
 
   test("resource のない source を検査すると、source-resource-missing を報告する", async () => {
@@ -330,6 +414,17 @@ describe("パスのフィールド", () => {
 });
 
 describe("リンク", () => {
+  test("バンドルの外へ出る相対リンクとパスのフィールドを検査しても、外部として扱い報告しない", async () => {
+    // Arrange
+    const files = {
+      "tools/a.md": page("type: Tool\nresource: ../../src/a.ts", "[readme](../../README.md) [ci](/../ci.yml)"),
+    };
+    // Act
+    const result = await codes(files);
+    // Assert
+    expect(result).toEqual([]);
+  });
+
   test("存在しない Markdown 以外のファイルへのリンクを検査すると、link-target-missing を報告する", async () => {
     // Arrange
     const files = { "a.md": page("type: Concept", "[pdf](raw/missing.pdf)") };
@@ -512,19 +607,6 @@ describe("MDC コンポーネント", () => {
   });
 });
 
-describe("フィールド", () => {
-  test("同じ type の大半のページにあるキーを持たないページを検査すると、field-missing を報告する", async () => {
-    // Arrange
-    const files = Object.fromEntries(
-      ["a", "b", "c", "d", "e"].map((n) => [`${n}.md`, page(n === "e" ? "type: Tool" : "type: Tool\ntitle: T")]),
-    );
-    // Act
-    const { diagnostics } = unwrapOk(await check(wiki(files)));
-    // Assert
-    expect(diagnostics.map((d) => [d.code, d.filename.endsWith("e.md")])).toEqual([["klevar(field-missing)", true]]);
-  });
-});
-
 describe("ディレクトリ", () => {
   test("ディレクトリの大半と違う type のページを検査すると、type-unlike-directory を報告する", async () => {
     // Arrange
@@ -557,17 +639,6 @@ describe("検査の連鎖", () => {
     expect(result).toEqual([]);
   });
 
-  test("frontmatter が不正なページを検査すると、sources を必要としない脚注の検査だけを行う", async () => {
-    // Arrange
-    const files = {
-      "a.md": page("type: Concept\ntitle: a: b\nsources:\n  - id: s", "Claim.[^s] Other.[^x]\n\n[^s]: Source."),
-    };
-    // Act
-    const result = await codes(files);
-    // Assert
-    expect(result).toEqual(["klevar(frontmatter-invalid)", "klevar(footnote-undefined)"]);
-  });
-
   test("不正な frontmatter の中の文字列を検査しても、Markdown として扱わない", async () => {
     // Arrange
     const files = { "a.md": "---\ntype: Concept\ntitle: a: b [l](nope.pdf)\n---\n# A\n" };
@@ -590,6 +661,24 @@ describe("バンドル", () => {
 });
 
 describe("メッセージと境界", () => {
+  test("重複したキーを報告するとき、そのキーの行をメッセージに含める", async () => {
+    // Arrange
+    const files = { "a.md": page("type: Concept\ntags: [a]\ntype: Tool") };
+    // Act
+    const { diagnostics } = unwrapOk(await check(wiki(files)));
+    // Assert
+    expect(diagnostics.map((d) => d.message.split("` ")[0])).toEqual(["Cannot parse `type: Tool"]);
+  });
+
+  test("閉じられていない角括弧で YAML が終わるとき、最後の行をメッセージに含める", async () => {
+    // Arrange
+    const files = { "a.md": page("type: Concept\ntags: [a") };
+    // Act
+    const { diagnostics } = unwrapOk(await check(wiki(files)));
+    // Assert
+    expect(diagnostics.map((d) => d.message.split("` ")[0])).toEqual(["Cannot parse `tags: [a"]);
+  });
+
   test("CRLF のファイルで YAML エラーを報告するとき、読めなかった行をメッセージに含める", async () => {
     // Arrange
     const files = { "a.md": "---\r\ntype: Concept\r\ntitle: a: b\r\n---\r\n" };

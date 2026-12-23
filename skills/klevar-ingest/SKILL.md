@@ -21,7 +21,7 @@ The wiki is what was learned by investigating things outside the code: claims ci
 2. Tell the user the takeaways before writing; running unattended, put them in your report and continue. A question the source leaves open stays open on the page.
 3. Read [the page format](references/page-format.md), then write the pages the takeaways need: an entity or concept worth returning to, not one page per source heading. A concept referred to from one place stays a paragraph on the page that uses it.
 4. In the same change, add each new page's line to its directory's `index.md` (and to the bundle's `index.md` when it already lists that directory), and update every page whose claims the source supports, revises, or overturns; deferring plants a contradiction. A page out of date for another reason is a finding to report, not part of this ingest.
-5. Run `klevar lint` and fix every error.
+5. Run `klevar lint` and fix every error, and every warning on the pages you touched; report the other warnings.
 
 When material arrives in bulk, first propose the structure it implies (which pages and types), then ingest topic by topic.
 

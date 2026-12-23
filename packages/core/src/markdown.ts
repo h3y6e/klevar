@@ -6,11 +6,16 @@ import { createErr, createOk, isErr, type Result } from "option-t/plain_result";
 import { tryCatchIntoResult } from "option-t/plain_result/try_catch";
 import { PeleError, render } from "pele";
 import temml from "temml";
+import { type Node, parseDocument, visit } from "yaml";
+
+import { isAgents, isIndex, isLog, isMarkdown } from "./bundle.ts";
 
 export type { ComarkElement, ComarkHeading, ComarkNode };
 
+export type Frontmatter = Record<string, unknown>;
+
 type Parsed = {
-  frontmatter: Result<Nullable<Record<string, unknown>>, string>;
+  frontmatter: Result<Nullable<Frontmatter>, string>;
   nodes: ComarkNode[];
   headings: ComarkHeading[];
   elements: Map<string, ComarkElement[]>;
@@ -27,37 +32,56 @@ await init();
 
 export function parse(text: string): Parsed {
   const match = FRONTMATTER.exec(text);
-  const tree = parseAST(text.slice(match?.[0].length ?? 0));
+  const unclosed = !match && /^---\r?(?:\n|$)/.test(text);
+  const tree = parseAST(unclosed ? "" : text.slice(match?.[0].length ?? 0));
   return {
-    frontmatter: match ? yaml(match[1]) : createOk(null),
+    frontmatter: unclosed ? createErr("frontmatter has no closing --- line") : match ? yaml(match[1]) : createOk(null),
     nodes: tree.nodes,
     headings: tree.meta.headings,
     elements: elementsByTag(tree.nodes),
   };
 }
 
-export async function readPages(bundle: string, sources: string[]) {
+export async function readMarkdown(bundle: string, files: string[]) {
+  const sources = files.filter(isMarkdown);
   const texts = await Promise.all(sources.map((source) => Bun.file(join(bundle, source)).text()));
   return sources.map((source, i) => ({ source, ...parse(texts[i]) }));
 }
 
+export function typeOf(data: Nullable<Frontmatter>) {
+  const type = data?.type;
+  return typeof type === "string" && type.trim() !== "" ? type : undefined;
+}
+
+export const isConcept = (source: string, data: Nullable<Frontmatter>) =>
+  !isIndex(source) && !isLog(source) && typeOf(data) !== undefined;
+
+export const isRendered = (source: string, data: Nullable<Frontmatter>) => isIndex(source) || isConcept(source, data);
+
+export const publishedFiles = (files: string[], rendered: Set<string>) =>
+  files.filter((file) => rendered.has(file) || !isAgents(file));
+
 const LISTS = ["tags", "sources", "verified", "parameters"];
 
-function yaml(source: string): Result<Record<string, unknown>, string> {
-  const duplicate = duplicateKey(source);
-  if (duplicate) return createErr(`Key ${duplicate} appears twice in the same mapping of the frontmatter`);
-  const parsed = tryCatchIntoResult(() => Bun.YAML.parse(source) ?? {});
-  if (isErr(parsed)) {
-    const lines = source.split("\n");
-    const failing = lines.findIndex((_, i) =>
-      isErr(tryCatchIntoResult(() => Bun.YAML.parse(lines.slice(0, i + 1).join("\n")))),
-    );
-    return createErr(
-      `Cannot parse \`${lines[failing]?.trim()}\` in frontmatter as YAML: ${(parsed.err as Error).message}`,
-    );
+function yaml(source: string): Result<Frontmatter, string> {
+  const document = parseDocument(source, { prettyErrors: false });
+  const [error] = document.errors;
+  if (error) {
+    const lines = source.trimEnd().split("\n");
+    const line = (lines[source.slice(0, error.pos[0]).split("\n").length - 1] ?? lines.at(-1)).trim();
+    return createErr(`Cannot parse \`${line}\` in frontmatter as YAML: ${error.message}`);
   }
+  let cyclic = false;
+  visit(document, {
+    Alias: (_, alias, path) => {
+      cyclic ||= path.includes(alias.resolve(document) as Node);
+    },
+  });
+  if (cyclic) return createErr("frontmatter has an alias inside the node it refers to");
+  const parsed = tryCatchIntoResult(() => (document.toJS() as unknown) ?? {});
+  if (isErr(parsed)) return createErr(`Cannot parse frontmatter as YAML: ${(parsed.err as Error).message}`);
   if (typeof parsed.val !== "object" || Array.isArray(parsed.val)) return createErr("frontmatter is not a mapping");
-  const data = withoutBlanks(parsed.val) as Record<string, unknown>;
+  const data = withoutBlanks(parsed.val) as Frontmatter;
   for (const key of LISTS) if (key in data && !Array.isArray(data[key])) data[key] = [data[key]];
   return createOk(data);
 }
@@ -73,29 +97,6 @@ function withoutBlanks(value: unknown): unknown {
       .map(([k, v]) => [k, withoutBlanks(v)])
       .filter(([, v]) => !isBlank(v)),
   );
-}
-
-const KEY = /^( *)(- +)?(["']?)([^\s#"'{}[\]-][^:]*?)\3:(?: (.*)|$)/;
-const BLOCK_SCALAR = /^[|>][-+0-9]*\s*(?:#.*)?$/;
-
-function duplicateKey(source: string) {
-  const mappings: { indent: number; keys: Set<string> }[] = [];
-  let scalar: number | undefined;
-  for (const line of source.split(/\r?\n/)) {
-    if (scalar !== undefined && (line.trim() === "" || /^ */.exec(line)![0].length > scalar)) continue;
-    scalar = undefined;
-    const match = KEY.exec(line);
-    if (!match) continue;
-    const [, spaces, dash = "", , key, value = ""] = match;
-    const indent = spaces.length + dash.length;
-    if (BLOCK_SCALAR.test(value)) scalar = indent;
-    while (mappings.length > 0 && mappings.at(-1)!.indent > indent) mappings.pop();
-    if (dash && mappings.at(-1)?.indent === indent) mappings.pop();
-    if (mappings.at(-1)?.indent !== indent) mappings.push({ indent, keys: new Set() });
-    const { keys } = mappings.at(-1)!;
-    if (keys.has(key)) return key;
-    keys.add(key);
-  }
 }
 
 export function elementsByTag(nodes: ComarkNode[], found = new Map<string, ComarkElement[]>()) {
@@ -131,16 +132,29 @@ export function normalizeLabel(label: string) {
     .toLowerCase();
 }
 
+export const tagsOf = (data: Nullable<Frontmatter>) => [
+  ...new Set(((data?.tags as unknown[] | undefined) ?? []).map(String)),
+];
+
 export type Source = {
   id?: unknown;
   title?: unknown;
-  resource?: unknown;
-  "x-klevar-accessed"?: unknown;
+  resource: string;
   author?: unknown;
+  "x-klevar-accessed"?: unknown;
 };
 
-export const sourcesOf = (data: Nullable<Record<string, unknown>>): Source[] =>
-  ((data?.sources as unknown[] | undefined) ?? []).filter((s): s is Source => typeof s === "object" && s !== null);
+export const isMapping = (value: unknown): value is Frontmatter =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
-export const sourceFor = (sources: Source[], label: string) =>
-  sources.find((s) => typeof s.id === "string" && normalizeLabel(s.id) === normalizeLabel(label));
+export const entriesOf = (data: Nullable<Frontmatter>, key: "sources" | "verified" | "parameters") =>
+  (data?.[key] as unknown[] | undefined) ?? [];
+
+export const isSource = (entry: unknown): entry is Source => isMapping(entry) && typeof entry.resource === "string";
+
+export const sourcesOf = (data: Nullable<Frontmatter>) => entriesOf(data, "sources").filter(isSource);
+
+export const sameLabel = (a: unknown, b: unknown) => normalizeLabel(String(a)) === normalizeLabel(String(b));
+
+export const sourceFor = <T extends { id?: unknown }>(sources: T[], label: string) =>
+  sources.find((s) => s.id !== undefined && sameLabel(s.id, label));
