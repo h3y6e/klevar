@@ -25,8 +25,14 @@ export function linkTarget(url: string, from: string): Result<Nullable<string>, 
   const target = path.val.startsWith("/")
     ? posix.normalize(path.val.slice(1))
     : posix.join(posix.dirname(from), path.val);
+  if (target === ".." || target.startsWith("../")) return createOk(null);
   return createOk(target.replace(/\/$/, "") || ".");
 }
+
+export const isOutside = (url: string, from: string) => {
+  const target = linkTarget(url, from);
+  return url !== "" && !isOffPage(url) && !isErr(target) && target.val === null;
+};
 
 export function knownPaths(paths: string[]) {
   const known = new Set([".", ...paths]);
@@ -39,45 +45,40 @@ export function directoryFailure(dir: string, fix: string): Nullable<Failure> {
   return { code: "dir-not-found", message: `${dir} is not a directory`, fix };
 }
 
-export const bundleFiles = (bundle: string) =>
-  [...new Bun.Glob("**/*").scanSync({ cwd: bundle })].filter((file) => basename(file) !== "AGENTS.md").sort();
+export const bundleFiles = (bundle: string) => [...new Bun.Glob("**/*").scanSync({ cwd: bundle })].sort();
 
-export const TAG = "Tag";
-export const TAGS = "tags";
 export const INDEX = "index.md";
-export const LOG = "log.md";
-export const TAG_INDEX = `${TAGS}/${INDEX}`;
 
-export const tagsOf = (data: Nullable<Record<string, unknown>>) =>
-  ((data?.tags as unknown[] | undefined) ?? []).map(String);
+export const isMarkdown = (file: string) => file.endsWith(".md");
 
-export const tagPath = (tag: string) => `${TAGS}/${tag}.md`;
+export const isIndex = (file: string) => basename(file) === INDEX;
 
-export const isTagName = (tag: string) => tag !== "index" && tag !== "." && tag !== ".." && !tag.includes("/");
+export const isLog = (file: string) => basename(file) === "log.md";
 
-export function tagPaths(tags: Iterable<string>) {
-  const paths = [...new Set(tags)].sort().map(tagPath);
-  return paths.length > 0 ? [TAG_INDEX, ...paths] : [];
-}
+export const isAgents = (file: string) => basename(file) === "AGENTS.md";
 
-export const isIndex = (page: string) => basename(page) === INDEX;
-
-export const isLog = (page: string) => basename(page) === LOG;
-
-export const isConcept = (page: string) => !isIndex(page) && !isLog(page);
-
-export const isPage = (file: string) => file.endsWith(".md") && !file.startsWith("raw/");
+export const isRaw = (file: string) => file.startsWith("raw/");
 
 export const htmlPath = (page: string) =>
   isIndex(page) ? posix.join(posix.dirname(page), "index.html") : page.replace(/\.md$/, ".html");
 
-export const outPath = (file: string) => (isPage(file) ? htmlPath(file) : file);
+export const ASSETS = "_klevar";
 
 const RESERVED = [
   ["404.html", "klevar's 404 page"],
-  ["_klevar/", "klevar's own assets"],
-  [`${TAGS}/`, "klevar's tag pages"],
+  [`${ASSETS}/`, "klevar's own files"],
 ] as const;
 
-export const reservedBy = (out: string) =>
+const reservedBy = (out: string) =>
   RESERVED.find(([path]) => out === path || (path.endsWith("/") && out.startsWith(path)))?.[1];
+
+export function collisions(files: string[], rendered: Set<string>) {
+  const owners = new Map<string, string>();
+  return files.flatMap((file) => {
+    const out = rendered.has(file) ? htmlPath(file) : file;
+    const owner = reservedBy(out) ?? owners.get(out);
+    owners.set(out, file);
+    const written = out === file ? "" : ` is written to ${out}, which`;
+    return owner ? [{ file, message: `${file}${written} conflicts with ${owner}` }] : [];
+  });
+}

@@ -2,25 +2,20 @@ import { rm } from "node:fs/promises";
 import { basename, join, posix, resolve } from "node:path";
 
 import {
+  ASSETS,
   bundleFiles,
+  collisions,
   type Failure,
   hasScheme,
   htmlPath,
   INDEX,
   isHttp,
   isIndex,
-  isLog,
   isOffPage,
-  isPage,
-  isTagName,
+  isOutside,
   knownPaths,
   linkTarget,
-  reservedBy,
   splitUrl,
-  TAG,
-  TAG_INDEX,
-  tagPath,
-  tagsOf,
 } from "@klevar/core/bundle";
 import { languageOf } from "@klevar/core/languages";
 import {
@@ -29,12 +24,18 @@ import {
   type ComarkHeading,
   type ComarkNode,
   FONTS,
+  type Frontmatter,
+  isMapping,
+  isRendered,
   math,
   mermaid as renderMermaid,
-  readPages,
+  publishedFiles,
+  readMarkdown,
   type Source,
   sourceFor,
   sourcesOf,
+  tagsOf,
+  typeOf,
 } from "@klevar/core/markdown";
 import chatIcon from "@phosphor-icons/core/assets/bold/chat-centered-text-bold.svg" with { type: "text" };
 import infoIcon from "@phosphor-icons/core/assets/bold/info-bold.svg" with { type: "text" };
@@ -63,24 +64,48 @@ export type Site = Map<string, string | Uint8Array<ArrayBuffer>>;
 type Page = {
   source: string;
   title: string;
-  data: Record<string, unknown>;
+  data: Frontmatter;
   nodes: ComarkNode[];
   headings: ComarkHeading[];
+  index?: string;
 };
-type Context = { page: Page; existing: Set<string>; sources: Set<string> };
+type Context = { page: Page; existing: Set<string>; sources: Set<string>; paths: Map<string, string> };
 
 export const MARKER = ".klevar";
 
 const VOID = new Set(["br", "hr", "img", "input"]);
 
 const MOUNT = `for (const f of document.querySelectorAll("figure.mermaid")) pele.mount(f, f.dataset.source);`;
+const TAG_INDEX = `${ASSETS}/tags.md`;
+const encodePath = (path: string) => encodeURI(path).replace(/[?#:]/g, encodeURIComponent);
+
+function tagPaths(pages: Page[]) {
+  const names = new Map<string, number>();
+  return new Map(
+    [...new Set(pages.flatMap((p) => tagsOf(p.data)))].sort().map((tag) => {
+      const name = tag.replace(/~/g, "~0").replace(/\//g, "~1").replace(/\\/g, "~2");
+      const folded = name.normalize("NFC").toLowerCase();
+      const count = (names.get(folded) ?? 0) + 1;
+      names.set(folded, count);
+      return [tag, `${ASSETS}/tags/${name}${count === 1 ? "" : `~~${count}`}.md`];
+    }),
+  );
+}
+
+const tagLink = (tag: string, paths: Map<string, string>, ...children: ComarkNode[]): ComarkNode => [
+  "a",
+  { class: "tag", href: `/${encodePath(paths.get(tag)!)}` },
+  tag,
+  ...children,
+];
+
 const RELOAD = `new EventSource("/_klevar/events").onmessage = () => location.reload();`;
 
 export async function renderSite(bundle: string, { live = false } = {}): Promise<Result<Site, Failure>> {
-  const files = bundleFiles(bundle);
+  const found = bundleFiles(bundle);
   const pages: Page[] = [];
   const languages = new Set<BundledLanguage>();
-  for (const parsed of await readPages(bundle, files.filter(isPage))) {
+  for (const parsed of await readMarkdown(bundle, found)) {
     const { source } = parsed;
     if (isErr(parsed.frontmatter)) {
       return createErr({
@@ -89,15 +114,16 @@ export async function renderSite(bundle: string, { live = false } = {}): Promise
         fix: `klevar lint ${bundle}`,
       });
     }
-    const data = parsed.frontmatter.val ?? {};
-    if (!isIndex(source) && (isLog(source) || typeof data.type !== "string")) continue;
+    if (!isRendered(source, parsed.frontmatter.val)) continue;
+    const { title, description } = parsed.frontmatter.val ?? {};
+    const data = isIndex(source) ? { title, description } : parsed.frontmatter.val!;
     const fallback = isIndex(source)
       ? basename(posix.dirname(source) === "." ? resolve(bundle) : posix.dirname(source))
       : basename(source, ".md");
     const heading = parsed.headings.find((h) => h.level === 1)?.text ?? fallback;
     pages.push({
       source,
-      title: typeof data.title === "string" ? data.title : heading,
+      title: typeof title === "string" ? title : heading,
       data,
       nodes: parsed.nodes,
       headings: parsed.headings,
@@ -108,52 +134,38 @@ export async function renderSite(bundle: string, { live = false } = {}): Promise
     }
   }
 
-  const badTag = pages.flatMap((p) =>
-    tagsOf(p.data)
-      .filter((t) => !isTagName(t))
-      .map((t) => [p.source, t]),
-  )[0];
-  if (badTag) {
-    return createErr({
-      code: "tag-invalid",
-      message: `${join(bundle, badTag[0])}: tag ${badTag[1]} cannot be a page name under tags/`,
-      fix: `klevar lint ${bundle}`,
-    });
-  }
   const sources = new Set(pages.map((p) => p.source));
-  const owners = new Map<string, string>();
-  for (const file of files) {
-    const out = sources.has(file) ? htmlPath(file) : file;
-    const owner = reservedBy(out) ?? owners.get(out);
-    if (owner) {
-      return createErr({
-        code: "output-collision",
-        message: `${join(bundle, file)} and ${owner} would both be written to ${out}`,
-        fix: `Rename ${join(bundle, file)}`,
-      });
-    }
-    owners.set(out, file);
+  const files = publishedFiles(found, sources);
+  const [collision] = collisions(files, sources);
+  if (collision) {
+    return createErr({
+      code: "output-collision",
+      message: `${join(bundle, collision.file)}: ${collision.message}`,
+      fix: `Rename ${join(bundle, collision.file)}`,
+    });
   }
 
   await loadLanguages(languages);
-  const tags = tagPages(pages);
+  const paths = tagPaths(pages);
+  const tags = tagPages(pages, paths);
   for (const tag of tags) sources.add(tag.source);
   const existing = knownPaths([...files, ...tags.map((t) => t.source)]);
   const assets = files.filter((file) => !sources.has(file));
   const bytes = await Promise.all(assets.map((file) => Bun.file(join(bundle, file)).bytes()));
   const site: Site = new Map(assets.map((file, i) => [file, bytes[i]]));
-  const tagIndex = tags.find((t) => isIndex(t.source));
+  const tagIndex = tags.find((t) => t.source === TAG_INDEX);
   const home = pages.find((p) => p.source === INDEX);
   const layout = { nav: navigation(pages, tagIndex), home, live };
-  for (const page of [...pages, ...tags]) site.set(htmlPath(page.source), html({ page, existing, sources }, layout));
+  for (const page of [...pages, ...tags])
+    site.set(htmlPath(page.source), html({ page, existing, sources, paths }, layout));
   site.set("404.html", notFound(home));
-  site.set("_klevar/pele.js", peleScript);
-  site.set("_klevar/mount.js", MOUNT);
+  site.set(`${ASSETS}/pele.js`, peleScript);
+  site.set(`${ASSETS}/mount.js`, MOUNT);
   site.set(
-    "_klevar/style.css",
+    `${ASSETS}/style.css`,
     `${kiso}\n${temmlStyle}\n:root { --sans: ${FONTS.sans}; --mono: ${FONTS.mono}; }\n${style}`,
   );
-  site.set("_klevar/Temml.woff2", temmlFont);
+  site.set(`${ASSETS}/Temml.woff2`, temmlFont);
   return createOk(site);
 }
 
@@ -178,7 +190,7 @@ function html(context: Context, { nav, home, live }: Layout) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${Bun.escapeHTML(home && home !== page ? `${page.title} | ${home.title}` : page.title)}</title>
-${typeof description === "string" ? `<meta name="description" content="${Bun.escapeHTML(description)}">\n` : ""}<link rel="stylesheet" href="${root}_klevar/style.css">
+${typeof description === "string" ? `<meta name="description" content="${Bun.escapeHTML(description)}">\n` : ""}<link rel="stylesheet" href="${root}${ASSETS}/style.css">
 </head>
 <body>
 <input type="checkbox" id="collapse" class="collapse" aria-label="サイドバーを畳む">
@@ -189,27 +201,28 @@ ${toHtml(body(context), context, "\n")}
 </main>
 ${aside(context)}</div>
 <nav id="nav" popover aria-label="ページ"><button class="icon close" popovertarget="nav" popovertargetaction="hide" aria-label="閉じる">${SIDEBAR_ICON}</button><label class="icon fold" for="collapse">${SIDEBAR_ICON}</label>${nav(page, toHtml(toc(page.headings, { class: "sections" }), context))}</nav>
-<script src="${root}_klevar/pele.js"></script>
-<script src="${root}_klevar/mount.js"></script>${live ? `\n<script>${RELOAD}</script>` : ""}
+<script src="${root}${ASSETS}/pele.js"></script>
+<script src="${root}${ASSETS}/mount.js"></script>${live ? `\n<script>${RELOAD}</script>` : ""}
 </body>
 </html>
 `;
 }
 
 function body(context: Context): ComarkNode[] {
-  const { page, existing } = context;
-  const { type, resource, description, generated } = page.data;
-  const index = posix.join(posix.dirname(page.source), INDEX);
+  const { page, existing, paths } = context;
+  const { resource, description, generated } = page.data;
+  const type = typeOf(page.data);
+  const index = page.index ?? posix.join(posix.dirname(page.source), INDEX);
   const kind: ComarkNode[] =
-    typeof type === "string"
-      ? [existing.has(index) ? ["a", { class: "type", href: `/${index}` }, type] : ["span", { class: "type" }, type]]
+    type !== undefined
+      ? [
+          existing.has(index)
+            ? ["a", { class: "type", href: `/${encodePath(index)}` }, type]
+            : ["span", { class: "type" }, type],
+        ]
       : [];
   const meta = [
-    ...tagsOf(page.data).map((tag): ComarkNode => [
-      "a",
-      { class: "tag", href: `/${tagPath(encodeURIComponent(tag))}` },
-      tag,
-    ]),
+    ...tagsOf(page.data).map((tag) => tagLink(tag, paths)),
     ...(typeof resource === "string"
       ? [["span", { class: "resource" }, ["a", { href: resource }, resource.replace(/^https?:\/\//, "")]]]
       : []),
@@ -226,12 +239,11 @@ function body(context: Context): ComarkNode[] {
     ["header", { class: "head" }, ...head],
     ...nodes.filter((_, i) => i !== h1),
     ...footnotes(context),
-    ...(typeof generated === "object" && generated !== null ? [generation(generated)] : []),
+    ...(isMapping(generated) && generated.by !== undefined ? [generation(generated)] : []),
   ];
 }
 
-function generation(generated: object): ComarkNode {
-  const { by, at } = generated as { by?: unknown; at?: unknown };
+function generation({ by, at }: Frontmatter): ComarkNode {
   const when: ComarkNode[] =
     typeof at === "string"
       ? [" · ", ["time", { datetime: at }, at.replace("T", " ").replace(/:\d\d(?:\.\d+)?Z$/, " UTC")]]
@@ -239,22 +251,20 @@ function generation(generated: object): ComarkNode {
   return ["p", { class: "generated" }, `Generated by ${String(by)}`, ...when];
 }
 
-function tagPages(pages: Page[]): Page[] {
+function tagPages(pages: Page[], paths: Map<string, string>): Page[] {
   const byTag = new Map<string, Page[]>();
   for (const p of pages) for (const tag of tagsOf(p.data)) byTag.getOrInsertComputed(tag, () => []).push(p);
-  const tags = [...byTag.keys()].sort();
+  const tags = [...paths.keys()];
   if (tags.length === 0) return [];
-  const page = (source: string, data: Record<string, unknown> & { title: string }, nodes: ComarkNode[]): Page => ({
+  const page = (source: string, data: Frontmatter & { title: string }, nodes: ComarkNode[]): Page => ({
     source,
     title: data.title,
     data,
     nodes: [["h1", {}, data.title], ...nodes],
     headings: [],
+    index: TAG_INDEX,
   });
-  const cloud = tags.map((t): ComarkNode => {
-    const count: ComarkNode = ["span", { class: "count" }, String(byTag.get(t)!.length)];
-    return ["a", { class: "tag", href: `/${tagPath(encodeURIComponent(t))}` }, t, count];
-  });
+  const cloud = tags.map((t) => tagLink(t, paths, ["span", { class: "count" }, String(byTag.get(t)!.length)]));
   return [
     page(TAG_INDEX, { title: "タグ" }, [["p", { class: "labels tag-cloud" }, ...cloud]]),
     ...tags.map((t) => {
@@ -262,10 +272,10 @@ function tagPages(pages: Page[]): Page[] {
       const items = tagged.map((p): ComarkNode => {
         const { description } = p.data;
         const span: ComarkNode[] = typeof description === "string" ? [["span", {}, description]] : [];
-        return ["li", {}, ["a", { href: `/${p.source}` }, p.title], ...span];
+        return ["li", {}, ["a", { href: `/${encodePath(p.source)}` }, p.title], ...span];
       });
-      const data = { type: TAG, title: t };
-      return page(tagPath(t), data, [["ul", { class: "tagged" }, ...items]]);
+      const data = { type: "Tag", title: t };
+      return page(paths.get(t)!, data, [["ul", { class: "tagged" }, ...items]]);
     }),
   ];
 }
@@ -308,11 +318,8 @@ function backrefs(id: number, count: number): ComarkNode {
 
 function sourceItem(s: Source, { page, existing }: Context): ComarkNode[] {
   const { resource } = s;
-  const label = String(s.title ?? s.id ?? resource ?? "");
-  const title: ComarkNode =
-    typeof resource === "string" && followable(resource, page.source, existing)
-      ? ["a", { href: resource }, label]
-      : label;
+  const label = String(s.title ?? s.id ?? resource);
+  const title: ComarkNode = followable(resource, page.source, existing) ? ["a", { href: resource }, label] : label;
   const meta = [s.author, s["x-klevar-accessed"]].filter((v) => typeof v === "string");
   return meta.length > 0 ? [title, " ", ["span", { class: "meta" }, meta.join(" · ")]] : [title];
 }
@@ -410,7 +417,7 @@ async function loadLanguages(langs: Set<BundledLanguage>) {
 }
 
 function linkKind(url: string, { page, existing }: Context) {
-  if (isHttp(url)) return "external";
+  if (isHttp(url) || isOutside(url, page.source)) return "external";
   const target = linkTarget(url, page.source);
   return isErr(target) || (target.val?.endsWith(".md") && !existing.has(target.val)) ? "missing" : undefined;
 }
@@ -421,7 +428,7 @@ function rewrite(url: string, { page, existing, sources }: Context) {
   const path = raw.startsWith("/") ? posix.relative(posix.dirname(page.source), raw.slice(1)) || "." : raw;
   const target = linkTarget(url, page.source);
   const file = !isErr(target) && target.val !== null && existing.has(target.val) && !sources.has(target.val);
-  return `${path.endsWith(".md") && !file ? htmlPath(path) : path}${rest}`;
+  return `${path.endsWith(".md") && !file && !isOutside(url, page.source) ? htmlPath(path) : path}${rest}`;
 }
 
 function navigation(pages: Page[], tagIndex: Page | undefined) {
@@ -440,7 +447,7 @@ function navigation(pages: Page[], tagIndex: Page | undefined) {
     const from = posix.dirname(htmlPath(current.source));
     const link = (p: Page) => {
       const attrs = p === current ? ' aria-current="page"' : "";
-      const a = `<a href="${up(from)}${htmlPath(p.source)}"${attrs}>${Bun.escapeHTML(p.title)}</a>`;
+      const a = `<a href="${up(from)}${Bun.escapeHTML(encodePath(htmlPath(p.source)))}"${attrs}>${Bun.escapeHTML(p.title)}</a>`;
       return p === current ? `${a}${sections}` : a;
     };
     const tree = (dir: string): string => {
