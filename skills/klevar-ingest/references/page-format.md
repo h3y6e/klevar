@@ -19,7 +19,7 @@ docs/                 # the bundle
 - A concept earns a file when it is referred to from more than one place or asked about more than once.
 - Links are relative Markdown links. A link to a page not yet written is legal and is not by itself a reason to write it.
 - Write the body in CommonMark with GFM tables and footnotes; depend on no other extension (OKF §4.2). A `mermaid` code block is an ordinary fenced block.
-- Wrap an identifier such as `:target-current` in backticks: before a line end, space, punctuation, or `]`, klevar reads it as a component and drops it, and `klevar lint` reports `component-unrendered`.
+- Wrap anything starting with `:` or `::`, such as `:target-current` or `::before`, in backticks: klevar may read it as a component and drop it, which `klevar lint` reports as `component-unrendered`.
 
 ## Frontmatter
 
