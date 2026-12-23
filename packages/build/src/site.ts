@@ -23,6 +23,7 @@ import {
   type ComarkElement,
   type ComarkHeading,
   type ComarkNode,
+  elementsByTag,
   FONTS,
   type Frontmatter,
   isMapping,
@@ -360,12 +361,19 @@ function footnotes(context: Context): ComarkNode[] {
   const sources = sourcesOf(page.data);
   const notes = page.nodes.flatMap((n) => (isElement(n, "footnotes") ? (n.slice(2) as ComarkElement[]) : []));
   const cited = new Set<Source>();
-  const items = notes.map(([, { id, label, refCount }, ...children]): ComarkNode => {
+  const contents = notes.map(([, { label }, ...children]) => {
     const source = sourceFor(sources, String(label));
     if (source) cited.add(source);
-    const content = source ? sourceItem(source, context) : children;
-    return ["li", { id: `fn-${id}` }, ...content, " ", backrefs(Number(id), Number(refCount))];
+    return source ? sourceItem(source, context) : children;
   });
+  const shown = [...page.nodes.filter((n) => !isElement(n, "footnotes")), ...contents.flat()];
+  const refs = Map.groupBy(elementsByTag(shown).get("footnote-ref") ?? [], ([, { id }]) => id);
+  const items = notes.map(([, { id }], i): ComarkNode => [
+    "li",
+    { id: `fn-${id}` },
+    ...contents[i],
+    ...backrefs(refs.get(id) ?? []),
+  ]);
   const rest = sources.filter((s) => !cited.has(s)).map((s): ComarkNode => ["li", {}, ...sourceItem(s, context)]);
   const lists: ComarkNode[] = [
     ...(items.length > 0 ? [["ol", {}, ...items] as ComarkNode] : []),
@@ -374,13 +382,16 @@ function footnotes(context: Context): ComarkNode[] {
   return lists.length > 0 ? [["section", { class: "footnotes" }, ...lists]] : [];
 }
 
-function backrefs(id: number, count: number): ComarkNode {
-  if (count === 1) return ["span", { class: "backrefs" }, ["a", { href: `#fnref-${id}-1` }, "↩"]];
-  const links = Array.from({ length: count }, (_, i): ComarkNode[] => [
-    " ",
-    ["a", { href: `#fnref-${id}-${i + 1}` }, String.fromCharCode(97 + i)],
-  ]);
-  return ["span", { class: "backrefs" }, "↩", ...links.flat()];
+const refAnchor = ([, { id, refId }]: ComarkElement) => `fnref-${id}-${refId}`;
+
+function backrefs(refs: ComarkElement[]): ComarkNode[] {
+  if (refs.length === 0) return [];
+  const link = (ref: ComarkElement, text: string): ComarkNode => ["a", { href: `#${refAnchor(ref)}` }, text];
+  const links =
+    refs.length === 1
+      ? [link(refs[0], "↩")]
+      : ["↩", ...refs.flatMap((ref, i) => [" ", link(ref, String.fromCharCode(97 + i))])];
+  return [" ", ["span", { class: "backrefs" }, ...links]];
 }
 
 function sourceItem(s: Source, { page, existing }: Context): ComarkNode[] {
@@ -406,10 +417,10 @@ function toHtml(nodes: ComarkNode[], context: Context, separator = ""): string {
     .map((node, i) => {
       if (typeof node === "string") return Bun.escapeHTML(node);
       if (!isElement(node, "footnote-ref")) return element(node, context);
-      const { id, refId } = node[1];
+      const { id } = node[1];
       const open = isElement(nodes[i - 1], "footnote-ref") ? "," : "<sup>";
       const close = isElement(nodes[i + 1], "footnote-ref") ? "" : "</sup>";
-      return `${open}<a href="#fn-${id}" id="fnref-${id}-${refId}">${id}</a>${close}`;
+      return `${open}<a href="#fn-${id}" id="${refAnchor(node)}">${id}</a>${close}`;
     })
     .join(separator);
 }

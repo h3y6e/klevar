@@ -203,6 +203,34 @@ describe("本文", () => {
     expect(page.match(/>Spec</g)).toHaveLength(1);
   });
 
+  test("表の内外で脚注を引用したページを変換すると、戻りリンクは実在する引用箇所だけを読む順に指す", async () => {
+    // Arrange
+    const dir = wiki({
+      "a.md": [
+        "Claim.[^a]",
+        "",
+        "| Head[^a] | Once[^b] |",
+        "| --- | --- |",
+        "| Cell[^a] | Cell |",
+        "",
+        "- Item[^a]",
+        "",
+        "> Quote[^a]",
+        "",
+        "[^a]: A",
+        "[^b]: B",
+      ].join("\n"),
+    });
+    // Act
+    const page = text(unwrapOk(await renderSite(dir)).get("a.html"));
+    // Assert
+    const ids = (note: number) => [...page.matchAll(new RegExp(`id="(fnref-${note}-\\d+)"`, "g"))].map(([, id]) => id);
+    const links = ids(1).map((id, i) => ` <a href="#${id}">${"abcde"[i]}</a>`);
+    expect(links).toHaveLength(5);
+    expect(page).toContain(`<li id="fn-1">A <span class="backrefs">↩${links.join("")}</span></li>`);
+    expect(page).toContain(`<li id="fn-2">B <span class="backrefs"><a href="#${ids(2)[0]}">↩</a></span></li>`);
+  });
+
   test("h2 か h3 のあるページでは、ナビの今のページの項目の直後にそれらが並び、ないページには並ばない", async () => {
     // Arrange
     const dir = wiki({ "index.md": "# Wiki\n\n## Top", "a.md": "# A\n\n## B\n\n### C", "d.md": "# D" });
