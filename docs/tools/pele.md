@@ -5,11 +5,12 @@ description: "Mermaid 図を SVG にする、依存のない同期的なレン�
 resource: https://github.com/obsidianmd/pele/tree/8aff183be57021b533f319a29341a529be934b08
 tags: [markdown, rendering]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T13:56:04Z }
+verified: { by: claude-code/claude-opus-5-6, at: 2026-12-23T08:53:22Z }
 sources:
   - id: pele-readme
     resource: https://github.com/obsidianmd/pele/blob/8aff183be57021b533f319a29341a529be934b08/README.md
     title: "Pele README"
-    x-klevar-accessed: 2026-11-07
+    x-klevar-accessed: 2026-12-23
 ---
 
 # Pele

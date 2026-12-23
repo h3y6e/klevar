@@ -6,19 +6,20 @@ description: "animation-timeline と animation-range で、アニメーション
 resource: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations
 tags: [css]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T13:56:04Z }
+verified: { by: claude-code/claude-opus-5-6, at: 2026-12-23T08:53:22Z }
 sources:
   - id: mdn-sda
     resource: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations
     title: "CSS scroll-driven animations - MDN"
-    x-klevar-accessed: 2026-11-07
+    x-klevar-accessed: 2026-12-23
   - id: mdn-animation-timeline
     resource: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-timeline
     title: "animation-timeline - MDN"
-    x-klevar-accessed: 2026-11-07
+    x-klevar-accessed: 2026-12-23
   - id: mdn-animation-range
     resource: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-range
     title: "animation-range - MDN"
-    x-klevar-accessed: 2026-11-07
+    x-klevar-accessed: 2026-12-23
 ---
 
 # スクロール駆動アニメーション

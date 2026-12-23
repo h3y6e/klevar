@@ -5,15 +5,16 @@ description: "popover 属性と popovertarget で、JavaScript なしに最前�
 resource: https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
 tags: [html, css]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-11-30T13:56:04Z }
+verified: { by: claude-code/claude-opus-5-6, at: 2026-12-23T08:53:22Z }
 sources:
   - id: mdn-popover
     resource: https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
     title: "Popover API - MDN"
-    x-klevar-accessed: 2026-11-07
+    x-klevar-accessed: 2026-12-23
   - id: mdn-popover-using
     resource: https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using
     title: "Using the popover API - MDN"
-    x-klevar-accessed: 2026-11-07
+    x-klevar-accessed: 2026-12-23
 ---
 
 # Popover API

@@ -5,11 +5,12 @@ description: "TextMate 文法に基づくシンタックスハイライター"
 resource: https://github.com/shikijs/shiki/tree/167a38fea19cfa92b760ba36e157589ca5801274
 tags: [markdown, rendering]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T09:09:29Z }
+verified: { by: claude-code/claude-opus-5-6, at: 2026-12-23T08:53:22Z }
 sources:
   - id: shiki-readme
     resource: https://github.com/shikijs/shiki/blob/167a38fea19cfa92b760ba36e157589ca5801274/README.md
     title: "Shiki README"
-    x-klevar-accessed: 2026-11-07
+    x-klevar-accessed: 2026-12-23
 ---
 
 # Shiki

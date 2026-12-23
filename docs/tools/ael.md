@@ -6,15 +6,16 @@ description: "リポジトリの意図、アーキテクチャ、振る舞い、
 resource: https://ael.sh/
 tags: [agents, specification]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T07:51:25Z }
+verified: { by: claude-code/claude-opus-5-6, at: 2026-12-23T08:53:22Z }
 sources:
   - id: ael-home
     resource: https://ael.sh/
     title: "AEL: The Agentic Engineering Language"
-    x-klevar-accessed: 2026-12-21
+    x-klevar-accessed: 2026-12-23
   - id: ael-docs
     resource: https://ael.sh/docs/
     title: "AEL docs: Agentic Engineering Language"
-    x-klevar-accessed: 2026-12-21
+    x-klevar-accessed: 2026-12-23
 ---
 
 # AEL (Agentic Engineering Language)

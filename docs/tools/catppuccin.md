@@ -5,15 +5,16 @@ description: "4 つのフレーバーを持つ配色パレットと、その用�
 resource: https://github.com/catppuccin/catppuccin/tree/d09787dd98ca6fba08af5ef2ae94a7e09f17daca
 tags: [css, rendering]
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T07:51:25Z }
+verified: { by: claude-code/claude-opus-5-6, at: 2026-12-23T08:53:22Z }
 sources:
   - id: style-guide
     resource: https://github.com/catppuccin/catppuccin/blob/d09787dd98ca6fba08af5ef2ae94a7e09f17daca/docs/style-guide.md
     title: "Catppuccin Style Guide"
-    x-klevar-accessed: 2026-11-07
+    x-klevar-accessed: 2026-12-23
   - id: palette
     resource: https://github.com/catppuccin/palette/blob/07d02aa110ef9eb7e7427afca5c73ba9cf7f8ebd/palette.json
     title: "Catppuccin palette.json"
-    x-klevar-accessed: 2026-12-21
+    x-klevar-accessed: 2026-12-23
 ---
 
 # Catppuccin
