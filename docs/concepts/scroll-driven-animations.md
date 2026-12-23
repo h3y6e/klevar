@@ -1,6 +1,7 @@
 ---
 type: Concept
 title: "スクロール駆動アニメーション"
+x-klevar-synonyms: ["scroll-driven animations"]
 description: "animation-timeline と animation-range で、アニメーションの進行をスクロール位置に結びつける CSS"
 resource: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations
 tags: [css]

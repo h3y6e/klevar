@@ -1,6 +1,7 @@
 ---
 type: Tool
 title: "AEL (Agentic Engineering Language)"
+x-klevar-synonyms: ["AEL", "Agentic Engineering Language"]
 description: "リポジトリの意図、アーキテクチャ、振る舞い、設計の理由を型付きのエンティティで書き、コードに結びつけて検査する言語"
 resource: https://ael.sh/
 tags: [agents, specification]

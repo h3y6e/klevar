@@ -1,6 +1,7 @@
 ---
 type: Tool
 title: "Phosphor Icons"
+x-klevar-synonyms: ["Phosphor"]
 description: "ウェイト別の SVG を配布するアイコンセット"
 resource: https://github.com/phosphor-icons/core/tree/fe23e2534cdb7bec24bd8e6bd99b3676bcf0d54f
 tags: [rendering, html]

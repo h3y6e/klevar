@@ -6,8 +6,6 @@ description: "Markdown の処理系、CSS と配色、Web 標準、ナレッジ�
 
 # klevar
 
-## CONTEXT
-
 ## 索引
 
 - [ツール](tools/index.md)
