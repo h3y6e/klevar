@@ -5,7 +5,7 @@ export type Change = { path: string; action: "create" | "append" | "skip"; conte
 
 export function plan(dir: string, { cwd = process.cwd() }: { cwd?: string } = {}): Change[] {
   const name = basename(cwd);
-  const index = `---\nokf_version: "0.3"\ntitle: ${JSON.stringify(name)}\n---\n\n# ${name}\n\n## CONTEXT\n`;
+  const index = `---\nokf_version: "0.3"\ntitle: ${JSON.stringify(name)}\n---\n\n# ${name}\n`;
   const section = `<important if="you are reading or writing anything under \`${dir}/\`">\n- \`${dir}/\` is a klevar wiki.\n</important>\n`;
   const indexPath = join(dir, "index.md");
   const agentsPath = join(cwd, "AGENTS.md");

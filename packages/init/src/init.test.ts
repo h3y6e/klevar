@@ -17,7 +17,7 @@ describe("init", () => {
     await apply(plan("docs", { cwd }), cwd);
     // Assert
     expect(readFileSync(join(cwd, "docs/index.md"), "utf8")).toBe(
-      `---\nokf_version: "0.3"\ntitle: ${JSON.stringify(cwd.split("/").at(-1))}\n---\n\n# ${cwd.split("/").at(-1)}\n\n## CONTEXT\n`,
+      `---\nokf_version: "0.3"\ntitle: ${JSON.stringify(cwd.split("/").at(-1))}\n---\n\n# ${cwd.split("/").at(-1)}\n`,
     );
     expect(readFileSync(join(cwd, "AGENTS.md"), "utf8")).toBe(AGENTS);
   });

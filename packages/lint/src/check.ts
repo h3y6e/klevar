@@ -31,9 +31,9 @@ import {
   readMarkdown,
   sameLabel,
   sourceFor,
-  sourcesOf,
   typeOf,
 } from "@klevar/core/markdown";
+import { isDeprecated, linkedFiles, pathFieldsOf, SYNONYMS, synonymsOf } from "@klevar/core/semantics";
 import { isActor, isDate, parseTimestamp, STATUSES } from "@klevar/core/values";
 import type { Nullable } from "option-t/nullable";
 import { createErr, createOk, isErr, type Result } from "option-t/plain_result";
@@ -51,6 +51,10 @@ export const RULES = {
   "type-unlike-directory": "warning",
   "status-unknown": "warning",
   "superseded-by-unused": "warning",
+  "link-target-deprecated": "warning",
+  stale: "warning",
+  "synonyms-malformed": "warning",
+  "name-duplicate": "warning",
   "timestamp-invalid": "warning",
   "actor-invalid": "warning",
   "required-key-missing": "warning",
@@ -96,7 +100,10 @@ const NATIVE = new Set([
   ...["math", "math-display", "footnote-ref", "footnotes", "footnote", "alert"],
 ]);
 
-export async function check(bundle: string): Promise<Result<{ diagnostics: Diagnostic[]; files: number }, Failure>> {
+export async function check(
+  bundle: string,
+  { now = Date.now() } = {},
+): Promise<Result<{ diagnostics: Diagnostic[]; files: number }, Failure>> {
   const missing = directoryFailure(bundle, "klevar lint <bundle-dir>");
   if (missing) return createErr(missing);
   const files = bundleFiles(bundle);
@@ -114,7 +121,7 @@ export async function check(bundle: string): Promise<Result<{ diagnostics: Diagn
     const page: Page = { file: join(bundle, source), source, data, nodes, elements };
     if (isErr(frontmatter)) report(page, "frontmatter-invalid", frontmatter.err);
     if (isIndex(source) || isLog(source)) checkReserved(page, report);
-    else if (isConcept(source, data)) checkConcept(page, report);
+    else if (isConcept(source, data)) checkConcept(page, now, report);
     else if (!isErr(frontmatter) && !isRaw(source) && !isAgents(source)) report(page, "not-a-concept", NOT_A_CONCEPT);
     return page;
   });
@@ -131,6 +138,9 @@ export async function check(bundle: string): Promise<Result<{ diagnostics: Diagn
     checkLinks(page, known, report);
   }
   const concepts = rendered.filter((page) => !isIndex(page.source));
+  const deprecated = new Map(concepts.filter((page) => isDeprecated(page.data)).map((page) => [page.source, page]));
+  for (const page of rendered) checkDeprecatedLinks(page, deprecated, report);
+  checkNames(concepts, report);
   for (const page of concepts) {
     checkCitations(page, report);
     checkPathFields(page, known, report);
@@ -141,7 +151,7 @@ export async function check(bundle: string): Promise<Result<{ diagnostics: Diagn
   return createOk({ diagnostics, files: pages.length });
 }
 
-function checkConcept(page: Page, report: Report) {
+function checkConcept(page: Page, now: number, report: Report) {
   const data = page.data!;
   const { status, superseded_by, generated, stale_after, usage_window } = data;
   if (status !== undefined && !STATUSES.includes(status)) {
@@ -149,6 +159,14 @@ function checkConcept(page: Page, report: Report) {
   }
   if (superseded_by !== undefined && status !== "deprecated") {
     report(page, "superseded-by-unused", "superseded_by has a meaning only with status: deprecated");
+  }
+  const after = parseTimestamp(stale_after);
+  if (after !== undefined && now >= after) {
+    report(page, "stale", `stale_after ${show(stale_after)} has passed; check the page against its sources again`);
+  }
+  const synonyms = data[SYNONYMS];
+  if (synonyms !== undefined && !(Array.isArray(synonyms) && synonyms.every((name) => typeof name === "string"))) {
+    report(page, "synonyms-malformed", `${SYNONYMS} ${show(synonyms)} is not a list of strings`);
   }
   if (generated !== undefined) checkEntry(page, "generated", generated, ["by"], report);
   const verified = entriesOf(data, "verified");
@@ -200,6 +218,34 @@ function checkConcept(page: Page, report: Report) {
   checkEntry(page, "Attested Computation", data, ["runtime"], report);
   for (const [i, parameter] of entriesOf(data, "parameters").entries()) {
     checkEntry(page, `parameters[${i}]`, parameter, ["name", "type"], report);
+  }
+}
+
+function checkDeprecatedLinks(page: Page, deprecated: Map<string, Page>, report: Report) {
+  for (const target of linkedFiles(page)) {
+    const superseded = deprecated.get(target)?.data?.superseded_by;
+    if (!deprecated.has(target) || target === page.source) continue;
+    const path = typeof superseded === "string" ? linkTarget(superseded, target) : undefined;
+    const successor = path && !isErr(path) ? `, superseded by ${path.val ?? superseded}` : "";
+    report(page, "link-target-deprecated", `Link target ${target} is deprecated${successor}`);
+  }
+}
+
+const nameKey = (name: string) => normalizeLabel(name.normalize("NFKC"));
+
+function checkNames(concepts: Page[], report: Report) {
+  const claims = concepts
+    .filter((page) => !isDeprecated(page.data))
+    .flatMap((page) => {
+      const names = [page.data?.title, ...synonymsOf(page.data)].filter((name) => typeof name === "string");
+      return [...new Map(names.map((name) => [nameKey(name), name]))].map(([key, name]) => ({ key, name, page }));
+    });
+  for (const group of Map.groupBy(claims, ({ key }) => key).values()) {
+    for (const { name, page } of group) {
+      const others = group.filter((claim) => claim.page !== page).map((claim) => claim.page.source);
+      if (others.length === 0) continue;
+      report(page, "name-duplicate", `The name "${name}" is also a title or synonym of ${others.join(", ")}`);
+    }
   }
 }
 
@@ -309,23 +355,10 @@ function checkLinks(page: Page, known: Set<string>, report: Report) {
 }
 
 function checkPathFields(page: Page, known: Set<string>, report: Report) {
-  const data = page.data ?? {};
-  const nested = (key: string) => (data[key] as { resource?: unknown } | undefined)?.resource;
-  const fields: [string, unknown][] = [
-    ["resource", data.resource],
-    ["superseded_by", data.superseded_by],
-    ["computation", data.computation],
-    ["executor.resource", nested("executor")],
-    ["attester.resource", nested("attester")],
-    ...sourcesOf(data)
-      .filter((s) => !/\s/.test(s.resource))
-      .map((s): [string, unknown] => [`source ${s.id} resource`, s.resource]),
-  ];
-  for (const [field, value] of fields) {
-    if (typeof value !== "string") continue;
-    const target = linkTarget(value, page.source);
+  for (const [field, path] of pathFieldsOf(page.data!)) {
+    const target = linkTarget(path, page.source);
     if (isErr(target) || (target.val !== null && !known.has(target.val))) {
-      report(page, "path-field-unresolved", `${field} ${value} is neither a URL nor a file in the bundle`);
+      report(page, "path-field-unresolved", `${field} ${path} is neither a URL nor a file in the bundle`);
     }
   }
 }

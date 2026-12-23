@@ -7,7 +7,7 @@ The wiki is an [OKF v0.3](https://github.com/open-knowledge-format/open-knowledg
 ```text
 AGENTS.md             # project instructions, with the wiki schema as a section
 docs/                 # the bundle
-  index.md            # okf_version "0.3" in frontmatter, ## CONTEXT, then one line per page
+  index.md            # okf_version "0.3" in frontmatter, then one line per page or directory
   raw/                # handed-over material only
   <types>/            # the pages of one type, named after it: tools/ for Tool
     index.md          # the directory's index, without frontmatter
@@ -30,7 +30,8 @@ title: "Report bucket"
 description: "One line, used by the index"
 resource: https://example.com/bucket # the thing the page describes, if it has a URI
 tags: [billing] # never restate type
-generated: { by: <agent>/<model-id>, at: 2026-06-20T22:53:05Z } # yours, e.g. claude-code/<model-id>; UTC
+x-klevar-synonyms: ["usage export"] # other names for this concept; see Names
+generated: { by: <agent>/<model-id>, at: 2026-06-20T22:53:05Z } # yours, e.g. claude-code/<model-id>; UTC time of the last change to the content
 sources:
   - id: policy-doc
     resource: https://github.com/acme/handbook/blob/<commit-sha>/policy.md
@@ -57,9 +58,16 @@ This table is sharded daily.[^policy-doc]
 
 Footnote what a source states, never what it implies. Infer only where the page's question needs it, and mark it in the sentence ("so X is likely"), not with an appended label.
 
-## CONTEXT
+## Names
 
-The bundle's `index.md` opens with `## CONTEXT`. Add an entry only for a term already written under two names, or one used more narrowly than in general use; list the names to avoid. An empty section is valid.
+- List a name in `x-klevar-synonyms` when a source or a question calls the concept something other than its `title`: an abbreviation, a former name, the name in another language. Omit the key when there is none; never invent a name.
+- A term used in a narrower sense than usual gets its own page, whose `description` defines it.
+- One name belongs to one page. When `klevar lint` reports `name-duplicate`, merge the pages, or make each `title` say what sets it apart.
+
+## Lifecycle
+
+- `stale_after` is the date the page must be checked again. Set it only when the source gives one (an end of support, a scheduled revision); never invent one.
+- To retire or move a page, keep the file with `status: deprecated`, set `superseded_by` to the path of its replacement if it has one, remove `stale_after`, and point the links and index lines that led to it at the replacement, or remove them when there is none.
 
 ## Rewrite Safety
 

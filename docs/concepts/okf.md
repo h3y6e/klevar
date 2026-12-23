@@ -1,6 +1,7 @@
 ---
 type: Concept
 title: "Open Knowledge Format (OKF)"
+x-klevar-synonyms: ["OKF", "Open Knowledge Format"]
 description: "エージェントが書き続けるナレッジを、YAML frontmatter 付きの Markdown で表す形式"
 resource: https://github.com/open-knowledge-format/open-knowledge-format
 tags: [markdown]
