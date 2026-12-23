@@ -11,7 +11,7 @@
     },
     "apps/cli": {
       "name": "@klevar/cli",
-      "version": "2026.12.5",
+      "version": "2026.12.6",
       "bin": {
         "klevar": "src/main.ts",
       },
