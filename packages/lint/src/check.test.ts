@@ -15,8 +15,10 @@ function page(frontmatter: string, body = "") {
 
 const wiki = (files: Record<string, string>) => bundle({ "index.md": '---\nokf_version: "0.3"\n---\n', ...files });
 
+const NOW = Date.parse("2026-07-01T00:00:00Z");
+
 async function codes(files: Record<string, string>) {
-  const { diagnostics } = unwrapOk(await check(wiki(files)));
+  const { diagnostics } = unwrapOk(await check(wiki(files), { now: NOW }));
   return diagnostics.map((d) => d.code);
 }
 
@@ -281,6 +283,77 @@ describe("仕様が定める値", () => {
     const result = await codes(files);
     // Assert
     expect(result).toEqual(["klevar(okf-version-unquoted)"]);
+  });
+});
+
+describe("名前", () => {
+  test("表記の揺れを除いて同じ名前を 2 つのページが title か別名に持つと、検査で両方のページに name-duplicate を報告する", async () => {
+    // Arrange
+    const files = {
+      "a.md": page("type: Concept\ntitle: Gross Margin"),
+      "b.md": page("type: Concept\ntitle: Profit\nx-klevar-synonyms: [ｇｒｏｓｓ margin]"),
+    };
+    // Act
+    const { diagnostics } = unwrapOk(await check(wiki(files)));
+    // Assert
+    expect(diagnostics.map((d) => [d.code, d.severity, d.message])).toEqual([
+      ["klevar(name-duplicate)", "warning", 'The name "Gross Margin" is also a title or synonym of b.md'],
+      ["klevar(name-duplicate)", "warning", 'The name "ｇｒｏｓｓ margin" is also a title or synonym of a.md'],
+    ]);
+  });
+
+  test("移動元に残した deprecated のページが移動先と同じ title を持っていても、検査で何も報告しない", async () => {
+    // Arrange
+    const files = {
+      "old.md": page("type: Concept\ntitle: A\nstatus: deprecated\nsuperseded_by: new.md"),
+      "new.md": page("type: Concept\ntitle: A\nx-klevar-synonyms: [a]"),
+    };
+    // Act
+    const result = await codes(files);
+    // Assert
+    expect(result).toEqual([]);
+  });
+
+  test.each(["OKF", "[OKF, 3]", "{ a: b }"])("別名が文字列のリストでない %s だと、検査で警告する", async (synonyms) => {
+    // Arrange
+    const files = { "a.md": page(`type: Concept\nx-klevar-synonyms: ${synonyms}`) };
+    // Act
+    const { diagnostics } = unwrapOk(await check(wiki(files)));
+    // Assert
+    expect(diagnostics.map((d) => [d.code, d.severity])).toEqual([["klevar(synonyms-malformed)", "warning"]]);
+  });
+});
+
+describe("鮮度と廃止", () => {
+  test.each([
+    ["ちょうど今", "2026-07-01", ["klevar(stale)"]],
+    ["1 秒後", "2026-07-01T00:00:01Z", []],
+  ])("stale_after が%sのとき、過ぎていれば検査で stale を報告する", async (_, after, expected) => {
+    // Arrange
+    const files = { "a.md": page(`type: Concept\nstale_after: ${after}`) };
+    // Act
+    const result = await codes(files);
+    // Assert
+    expect(result).toEqual(expected as typeof result);
+  });
+
+  test("deprecated のページへのリンクがあると、検査で後継を示して警告する", async () => {
+    // Arrange
+    const files = {
+      "a.md": page("type: Concept", "[old](tools/old.md#x)"),
+      "tools/old.md": page("type: Tool\nstatus: deprecated\nsuperseded_by: new.md"),
+      "tools/new.md": page("type: Tool"),
+    };
+    // Act
+    const { diagnostics } = unwrapOk(await check(wiki(files)));
+    // Assert
+    expect(diagnostics.map((d) => [d.code, d.severity, d.message])).toEqual([
+      [
+        "klevar(link-target-deprecated)",
+        "warning",
+        "Link target tools/old.md is deprecated, superseded by tools/new.md",
+      ],
+    ]);
   });
 });
 
