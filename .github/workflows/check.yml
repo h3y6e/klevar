@@ -25,6 +25,6 @@ jobs:
       - run: bun check
       - run: bun test
       - run: arbitre
-      - run: bun klevar lint docs
+      - run: bun klevar lint docs --deny-warnings
       - run: mise run okf docs
       - run: bun klevar build docs
