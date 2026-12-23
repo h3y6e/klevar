@@ -26,6 +26,16 @@ license: MIT
 2. Where a claim changed, continue with [When a Source Changed](#when-a-source-changed). Where nothing did, leave the text and `generated` alone and add your check to `verified`: `{ by: <agent>/<model-id>, at: <UTC date-time> }`.
 3. Move `stale_after` to the next date the sources give, or remove it when they give none.
 
+## When No Source Is Named
+
+Asked to refresh or audit the wiki, look for the sources that changed, starting with the page that holds the oldest `x-klevar-accessed`:
+
+1. Check every source of the page:
+   - A GitHub permalink: compare the file at the pinned SHA with the default branch. Read on only when that file's content changed; other commits do not count.
+   - Any other source: read it again and compare it with the claims that cite it. A newer date alone is not a change.
+   - A source that cannot be read, or has no URI: leave the page as it is and report it.
+2. Where a claim changed, continue with [When a Source Changed](#when-a-source-changed). Where nothing did, record the check as in step 2 of [When a Page Is Stale](#when-a-page-is-stale), set `x-klevar-accessed` to the date read, and move the permalink of a file that changed.
+
 ## Review
 
 Run `klevar lint`, then read the pages for what it cannot decide:
