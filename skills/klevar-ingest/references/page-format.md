@@ -18,7 +18,7 @@ docs/                 # the bundle
 - Add another line to that section only for a mistake that keeps recurring, and delete a line that has stopped preventing anything. Never list the sources or restate what the pages already show.
 - A concept earns a file when it is referred to from more than one place or asked about more than once.
 - Links are relative Markdown links. A link to a page not yet written is legal and is not by itself a reason to write it.
-- Write only what GitHub renders as is: frontmatter, relative links, GFM tables, footnotes and alerts, `$` math, `mermaid` code blocks.
+- Write the body in CommonMark with GFM tables and footnotes; depend on no other extension (OKF §4.2). A `mermaid` code block is an ordinary fenced block.
 - Wrap an identifier such as `:target-current` in backticks: before a line end, space, punctuation, or `]`, klevar reads it as a component and drops it, and `klevar lint` reports `component-unrendered`.
 
 ## Frontmatter
@@ -39,6 +39,8 @@ sources:
 ---
 ```
 
+- `human:<id>` names a person (OKF §7), never `team:`: in `generated.by` for content a person wrote, in `verified` for content a person confirmed. Content you wrote stays yours in `generated.by` after a person confirms it.
+- `verified: { by: "human:<id>", at: <UTC date-time> }` names a person only when that person actually checked the page. Being asked to write it, or approving the pull request unread, is not a check.
 - A GitHub `resource` is a permalink with a commit SHA, never a branch or tag.
 - `x-klevar-accessed` is the UTC date you read the source; `last_modified` is when the source itself changed.
 - A source with no URI describes itself in words, with a space so tools do not take it for a path, as its `resource` (`"Weekly sync notes (2026-06-20)"`).

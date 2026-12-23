@@ -16,7 +16,7 @@ license: MIT
 1. Find the pages that cite it. Each page pins the version it read, so search `sources[]` for the part that does not change: for a GitHub permalink, `github.com/<owner>/<repo>/blob/` and the path after the SHA; for another URI, the URI without its query; for a source with no URI, its `resource`.
 2. Read the new version, and show the user which claims it changes.
 3. Update those pages, following the page format in the `klevar-ingest` skill's `references/page-format.md`: rewrite the claims, move the permalink to the new commit, and set `x-klevar-accessed`.
-4. Run `klevar lint` and fix every error.
+4. Run `klevar lint` and fix every error, and every warning on the pages you touched; report the other warnings.
 
 ## Review
 
