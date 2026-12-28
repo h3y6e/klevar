@@ -39,6 +39,7 @@ ael.Invariant("build_replaces_only_its_own_output") {
     title = "Build replaces only its output"
     category = "safety"
     statement = "The build command deletes an existing output directory only when it holds the .klevar marker and does not overlap the bundle."
+    description = "The overlap guard compares the two paths as written, without following symlinks, so it does not see a bundle that a symlink places inside the output directory."
     scope = [ref.component("build")]
 }
 
@@ -66,7 +67,7 @@ ael.Operation(ref.component("build"), "render_site") {
         "output-collision" = "Two files map to one output path or to a reserved one. Nothing is rendered and the fix names the file to rename."
     }
     post = [
-        "A link whose scheme is not http, https, or mailto comes out as its text without a link."
+        "A Markdown link whose scheme is not http, https, or mailto comes out as its text without a link; raw HTML in a page is emitted as written."
         "Markdown without a type and log.md are copied unchanged, and AGENTS.md without a type is left out."
     ]
     satisfies = [ref.requirement("publish_static_site")]

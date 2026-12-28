@@ -119,7 +119,7 @@ _rules = [
     }
     ext.LintRule("name-duplicate") {
         title = "Duplicate name"
-        statement = "Lint warns on every page that shares a title or synonym with another page after normalizing the spelling."
+        statement = "Lint warns on every concept page, unless deprecated, that shares a normalized title or synonym with another such page."
         verifier = _test("2_title_name_duplicate", "Gives two pages the same name as title and synonym and asserts name-duplicate on both pages.")
     }
     ext.LintRule("timestamp-invalid") {

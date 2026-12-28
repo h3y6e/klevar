@@ -33,7 +33,7 @@ ael.Interface("command_line") {
     title = "klevar commands"
     mechanism = "api"
     statement = "People, agents, and CI run the init, lint, and build subcommands and read their output and exit codes."
-    description = "Exit code 0 means success. Code 2 means the invocation cannot run: invalid arguments, a bundle directory that does not exist, or an output directory that overlaps the bundle. Code 1 means the run failed: lint found errors, or warnings under --deny-warnings; build could not render or refused to replace a directory it did not create; or an unexpected error was caught. Failures print `error[<code>]: <message>` and a `fix:` line on stderr."
+    description = "Exit code 0 means success. Code 2 means the invocation cannot run: invalid arguments, a bundle directory that does not exist, or an output directory that overlaps the bundle. Code 1 means the run failed: lint found errors, or warnings under --deny-warnings; build could not render or refused to replace a directory it did not create; or an unexpected error was caught. A failure that stops a command before it does its work prints `error[<code>]: <message>` and a `fix:` line on stderr; under lint --json it is an error object on stdout instead. Lint findings are printed as diagnostics, and an unexpected error prints `error: <message>`."
 }
 
 ael.Interface("okf_bundle") {
@@ -140,6 +140,7 @@ ael.Decision("cli_composes_commands") {
 ael.Decision("untyped_markdown_is_not_a_page") {
     title = "Untyped Markdown is no page"
     statement = "A Markdown file without a type in its frontmatter is not a page: lint warns and build copies it unchanged."
+    description = "index.md is always rendered, with or without a type. Lint does not warn for log.md, AGENTS.md, or files under raw/, and build leaves an untyped AGENTS.md out of the site."
     rationale = "The choice was made so that bundles conform to OKF v0.3."
     motivated_by = [ref.constraint("okf_v0_3")]
     governs = [ref.component("core"), ref.component("lint"), ref.component("build"), ref.requirement("not_a_concept")]
