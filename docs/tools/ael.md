@@ -5,17 +5,17 @@ x-klevar-synonyms: ["AEL", "Agentic Engineering Language"]
 description: "リポジトリの意図、アーキテクチャ、振る舞い、設計の理由を型付きのエンティティで書き、コードに結びつけて検査する言語"
 resource: https://ael.sh/
 tags: [agents, specification]
-generated: { by: claude-code/claude-opus-5-5, at: 2026-12-21T07:51:25Z }
+generated: { by: claude-code/claude-fable-5-2, at: 2026-12-28T07:20:18Z }
 verified: { by: claude-code/claude-opus-5-6, at: 2026-12-23T08:53:22Z }
 sources:
   - id: ael-home
     resource: https://ael.sh/
     title: "AEL: The Agentic Engineering Language"
-    x-klevar-accessed: 2026-12-23
+    x-klevar-accessed: 2026-12-28
   - id: ael-docs
     resource: https://ael.sh/docs/
     title: "AEL docs: Agentic Engineering Language"
-    x-klevar-accessed: 2026-12-23
+    x-klevar-accessed: 2026-12-28
 ---
 
 # AEL (Agentic Engineering Language)
@@ -37,14 +37,14 @@ sources:
 
 ## コードとの結びつけと検査
 
-`ael.impl` の `Bind` は、エンティティを、それが所有するファイルの glob、AST のシンボル、`@ael-label` で区切った節、それを検証するテスト（`verified_by`）に結びつける。テストで確かめられていない部分は、理由とともに `unverified` に書ける。[^ael-docs] 所有の glob、シンボル、結びつけたテストはハッシュとして `ael.lock` に記録され、コードとずれると `ael check` が失敗する。[^ael-home]
+`ael.impl` の `Bind` は、エンティティを、それが所有するファイルの glob、AST のシンボル、`@ael-label` で区切った節、それを検証するテスト（`verified_by`）に結びつける。テストで確かめられていない部分は、理由とともに `unverified` に書ける。[^ael-docs] 結びつけたシンボルのシグネチャ、テスト、`@ael-label` の節はハッシュとして `.ael/ael.pins` に記録され、コードとずれると `ael check` が失敗する。[^ael-docs] 0.3.0 のドキュメントはこのファイルを `ael.pins` と呼び、トップページは旧名の `ael.lock` のまま、所有の glob もハッシュの対象に挙げている。[^ael-home] 所有の glob だけを結びつけた仕様は、`ael.pins` がなくても 0.3.0 の `ael check --strict` を通る（このリポジトリでの観測）。
 
 `ael check` はオフラインで、LLM を呼ばずに動く。たとえば `forbids` に反する import は `arch/forbidden-dep` のエラーになり、根拠の Decision の `statement` と `rationale` が添えて出力される。エージェントは編集の前に、`ael contract <file>` でそのファイルにかかる規則を読む。[^ael-docs] ソースは言語パックが LSP なしに解析し、Rust、TypeScript と JavaScript、C に対応する。Go と Python は実験的な扱いである。[^ael-docs]
 
 検査を差し込む場所は 3 つある。[^ael-home]
 
 - Claude Code のフックは、編集のたびに `ael check` を実行する。
-- Git の pre-commit フックはコミットごとに検査し、`.ael/` の変更を読み取り専用の仕様への違反として止める。人が `git -c ael.architect=true commit` で承認したときだけ通る。
+- Git の pre-commit フックはコミットごとに検査し、`.ael/` の変更を読み取り専用の仕様への違反として止める。人が承認したときだけ通る。承認のコマンドは、トップページでは `git -c ael.architect=true commit`、0.3.0 のドキュメントでは `git -c ael.allowSpecEdit=true commit` である。[^ael-docs]
 - CI では `ael diff --fail-on-breaking` が、仕様の破壊的な変更を含む PR のマージを止める。
 
 ## 形式
