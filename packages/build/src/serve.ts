@@ -1,13 +1,19 @@
-import { watch } from "node:fs";
+import { statSync } from "node:fs";
+import { join } from "node:path";
 
+import { bundleFiles, type Failure } from "@klevar/core/bundle";
 import { formatFailure } from "@klevar/core/cli";
+import type { Nullable } from "option-t/nullable";
 import { isErr } from "option-t/plain_result";
 import { tryCatchIntoResult } from "option-t/plain_result/try_catch";
 
-import { renderSite, type Site } from "./site.ts";
+import { renderSite } from "./site.ts";
 
-export function preview(dir: string, initial: Site, port: number) {
-  let site = initial;
+export async function preview(dir: string, port: number): Promise<Nullable<Failure>> {
+  let built = bundleState(dir);
+  const initial = await renderSite(dir, { live: true });
+  if (isErr(initial)) return initial.err;
+  let site = initial.val;
   const clients = new Set<ReadableStreamDefaultController>();
   const hosts = new Set<string>();
   const server = Bun.serve({
@@ -42,10 +48,7 @@ export function preview(dir: string, initial: Site, port: number) {
     },
   });
   hosts.add(`127.0.0.1:${server.port}`).add(`localhost:${server.port}`);
-  console.error(`Serving at ${server.url} (Ctrl-C to stop)`);
 
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let rebuilding = Promise.resolve();
   const rebuild = async () => {
     const rendered = await renderSite(dir, { live: true });
     if (isErr(rendered)) return console.error(formatFailure(rendered.err));
@@ -53,12 +56,27 @@ export function preview(dir: string, initial: Site, port: number) {
     for (const c of clients) c.enqueue("data: reload\n\n");
     console.error(`Rebuilt ${site.size} files`);
   };
-  watch(dir, { recursive: true }, () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      rebuilding = rebuilding
-        .then(rebuild)
-        .catch((error) => console.error(`error: rebuild failed: ${error instanceof Error ? error.message : error}`));
-    }, 100);
-  });
+  console.error(`Serving at ${server.url} (Ctrl-C to stop)`);
+
+  for (let previous = built; ;) {
+    await Bun.sleep(100);
+    const current = bundleState(dir);
+    const settled = current === previous;
+    previous = current;
+    if (!settled || current === built) continue;
+    built = current;
+    await rebuild().catch((error) =>
+      console.error(`error: rebuild failed: ${error instanceof Error ? error.message : error}`),
+    );
+  }
+}
+
+function bundleState(dir: string) {
+  const state = tryCatchIntoResult(() =>
+    bundleFiles(dir).map((file) => {
+      const stats = statSync(join(dir, file), { bigint: true, throwIfNoEntry: false });
+      return [file, stats?.ino, stats?.size, stats?.ctimeNs].join("\0");
+    }),
+  );
+  return isErr(state) ? String(state.err) : state.val.join("\n");
 }

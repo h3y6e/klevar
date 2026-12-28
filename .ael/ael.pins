@@ -147,11 +147,11 @@
       "verifier_symbols": {
         "apps::cli::src::main.test::preview::build_serve_bundle_file_page_reload": {
           "file": "apps/cli/src/main.test.ts",
-          "body_hash": "9bb59e96dfb825f668dc3c9eb24134e31342d27266b0bfade513d7df207f4d22"
+          "body_hash": "d1312bb98b107de664c7f05e04a8e966c329d7b731a9e96c89f3d4c612a4821e"
         },
         "apps::cli::src::main.test::preview::build_serve_server_page_path_404_disk": {
           "file": "apps/cli/src/main.test.ts",
-          "body_hash": "5c6260e0e55fe41f806e847f8d7d70b8eca21cd005a0b371146d8d13e1356ecf"
+          "body_hash": "c73d13140cd3beca541f4932089c2bf3f6187faa7035fc8c5a9c124e60a1a498"
         }
       }
     },
@@ -365,7 +365,7 @@
       "verifier_symbols": {
         "apps::cli::src::main.test::preview::build_serve_server_127_0_0_1_localhost_host_host_403": {
           "file": "apps/cli/src/main.test.ts",
-          "body_hash": "f0f977f419cf54d8098cd5ab24c7428402eb115bd9e665e3da364446fb0c7ef4"
+          "body_hash": "bd87c21731c43f4b01fde6b64123d64cc2fc1be6953a5c10690cf548c2c79fd5"
         }
       }
     },
@@ -405,21 +405,21 @@
       "signatures": {
         "packages::build::src::serve::preview": {
           "file": "packages/build/src/serve.ts",
-          "signature_hash": "187050b5dcca452ae17a952cf45363289a4b31f3cf7771d2db769f8a47870b79"
+          "signature_hash": "d433134de26e72f6bd50390af9b1ea76231cddbb8b00711078e6bd8e40327972"
         }
       },
       "verifier_symbols": {
         "apps::cli::src::main.test::preview::build_serve_bundle_file_page_reload": {
           "file": "apps/cli/src/main.test.ts",
-          "body_hash": "9bb59e96dfb825f668dc3c9eb24134e31342d27266b0bfade513d7df207f4d22"
+          "body_hash": "d1312bb98b107de664c7f05e04a8e966c329d7b731a9e96c89f3d4c612a4821e"
         },
         "apps::cli::src::main.test::preview::build_serve_frontmatter_frontmatter_invalid_stderr_last_site": {
           "file": "apps/cli/src/main.test.ts",
-          "body_hash": "7ec87a5e9cbb2757f58dfb81b2440c0b30aa0dceb41fd2f6fa0b00c85cde5e08"
+          "body_hash": "0e37cd48dd076294483b76d74c16e2ff56bb07a1c3340d63d63fdd1b103b51bb"
         },
         "apps::cli::src::main.test::preview::build_serve_server_page_path_404_disk": {
           "file": "apps/cli/src/main.test.ts",
-          "body_hash": "5c6260e0e55fe41f806e847f8d7d70b8eca21cd005a0b371146d8d13e1356ecf"
+          "body_hash": "c73d13140cd3beca541f4932089c2bf3f6187faa7035fc8c5a9c124e60a1a498"
         }
       }
     },
@@ -473,7 +473,7 @@
       "signatures": {
         "packages::build::src::command::build": {
           "file": "packages/build/src/command.ts",
-          "signature_hash": "43bb1a1480d93b6ee5f6d9d7a7c270ab5f1f120933de16ab014ebac84c2f5813"
+          "signature_hash": "0a684a774e3bfab68b21dc3535cea99ddb453a20f12d03a6c377029aa7a072bc"
         }
       },
       "verifier_symbols": {

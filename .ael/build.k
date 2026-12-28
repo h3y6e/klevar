@@ -87,7 +87,10 @@ ael.Operation(ref.component("build"), "preview") {
     statement = "Serves the rendered site from memory, rebuilds it when the bundle changes, and tells open pages to reload."
     calls = [ref.component("build").operation("render_site"), ref.component("core").operation("report_failure")]
     effects = { has = ["io", "blocking"] }
-    post = ["A rebuild that fails prints the failure and keeps serving the last site that rendered."]
+    post = [
+        "A rebuild that fails prints the failure and keeps serving the last site that rendered."
+        "A change made after the initial render starts is rebuilt, even when it lands the instant the address is printed."
+    ]
     satisfies = [ref.requirement("preview_site")]
     preserves = [ref.invariant("preview_is_local_only")]
 }
@@ -111,6 +114,16 @@ ael.Operation(ref.component("build"), "run_build") {
     }
     satisfies = [ref.requirement("publish_static_site"), ref.requirement("preview_site")]
     preserves = [ref.invariant("build_replaces_only_its_own_output")]
+}
+
+ael.Decision("preview_compares_bundle_state") {
+    title = "Preview compares bundle state"
+    statement = "The preview finds changes by comparing the inode, size and change time of the bundle files with their state before the last render."
+    rationale = "A state taken before the render misses no change, whenever the change lands."
+    rejected_alternatives = {
+        fs_watch = "On macOS fs.watch in Bun returns before its event stream starts and gives no signal when it has, so a change made in between is lost."
+    }
+    governs = [ref.component("build").operation("preview")]
 }
 
 ael.Decision("tag_file_names_are_escaped") {
@@ -202,7 +215,7 @@ impl.Bind(ref.component("build").operation("write_site")) {
 }
 
 impl.Bind(ref.component("build").operation("preview")) {
-    code = [impl.symbol("preview", "packages/build/src/serve.ts", purpose = "Starts the server, watches the bundle, and rebuilds on change.")]
+    code = [impl.symbol("preview", "packages/build/src/serve.ts", purpose = "Records the state of the bundle, renders it, starts the server, and rebuilds whenever the state differs from the one last rendered.")]
     verified_by = [
         impl.symbol("preview::build_serve_server_page_path_404_disk", "apps/cli/src/main.test.ts", purpose = "Starts the server and asserts a page answers 200 with the reload script, a missing path answers 404, and nothing is written to disk.")
         impl.symbol("preview::build_serve_bundle_file_page_reload", "apps/cli/src/main.test.ts", purpose = "Changes a bundle file while the server runs and asserts an open event stream receives reload and the page has the new content.")

@@ -45,8 +45,8 @@ $ klevar build --dry-run`,
     const missing = directoryFailure(dir, "klevar build <bundle-dir>");
     if (missing) return fail(missing, 2);
     if (serve) {
-      const site = await renderSite(dir, { live: true });
-      return isErr(site) ? fail(site.err, 1) : preview(dir, site.val, port);
+      const failure = await preview(dir, port);
+      return failure ? fail(failure, 1) : undefined;
     }
     const [source, target] = await Promise.all([physical(dir), physical(out)]);
     if (source === target || source.startsWith(target + sep) || target.startsWith(source + sep)) {

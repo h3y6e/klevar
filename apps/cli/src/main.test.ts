@@ -1,7 +1,9 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+
+import type { Subprocess } from "bun";
 
 const PAGE = '---\nokf_version: "0.3"\n---\n# W\n';
 
@@ -192,6 +194,11 @@ describe("preview", () => {
     ]).toEqual([1, true, false]);
   });
 
+  const servers: Subprocess[] = [];
+  afterEach(() => {
+    for (const server of servers.splice(0)) server.kill();
+  });
+
   async function serve(cwd: string) {
     const proc = Bun.spawn([process.execPath, join(import.meta.dir, "main.ts"), "build", "--serve", "--port", "0"], {
       cwd,
@@ -199,19 +206,24 @@ describe("preview", () => {
       stdout: "ignore",
       stderr: "pipe",
     });
+    servers.push(proc);
     const reader = proc.stderr.getReader();
     let log = "";
-    while (!log.includes("\n")) log += new TextDecoder().decode((await reader.read()).value);
     const until = async (text: string) => {
-      while (!log.includes(text)) log += new TextDecoder().decode((await reader.read()).value);
+      while (!log.includes(text)) {
+        const { value, done } = await reader.read();
+        if (done) throw new Error(`server exited before printing ${text}: ${log}`);
+        log += new TextDecoder().decode(value);
+      }
     };
-    return { proc, until, origin: /Serving at (http:\/\/127\.0\.0\.1:\d+)\//.exec(log)![1] };
+    await until("\n");
+    return { until, origin: /Serving at (http:\/\/127\.0\.0\.1:\d+)\//.exec(log)![1] };
   }
 
   test("build --serve の server は 127.0.0.1 と localhost の Host にだけ応え、ほかの Host には 403 を返す", async () => {
     // Arrange
     const cwd = repository({ "docs/index.md": PAGE });
-    const { proc, origin } = await serve(cwd);
+    const { origin } = await serve(cwd);
     const port = new URL(origin).port;
     // Act
     const statuses = await Promise.all(
@@ -219,7 +231,6 @@ describe("preview", () => {
         async (host) => (await fetch(`${origin}/`, { headers: { host } })).status,
       ),
     );
-    proc.kill();
     // Assert
     expect(statuses).toEqual([200, 200, 403, 403]);
   });
@@ -228,11 +239,10 @@ describe("preview", () => {
     // Arrange
     const cwd = repository({ "docs/index.md": PAGE });
     const before = snapshot(cwd);
-    const { proc, origin } = await serve(cwd);
+    const { origin } = await serve(cwd);
     // Act
     const [home, missing] = await Promise.all([fetch(`${origin}/`), fetch(`${origin}/nope`)]);
     const page = await home.text();
-    proc.kill();
     // Assert
     expect([
       home.status,
@@ -246,13 +256,12 @@ describe("preview", () => {
   test("build --serve 中に bundle の file を変えると、開いている page に reload を送り新しい内容を返す", async () => {
     // Arrange
     const cwd = repository({ "docs/index.md": PAGE });
-    const { proc, origin } = await serve(cwd);
+    const { origin } = await serve(cwd);
     const events = (await fetch(`${origin}/_klevar/events`)).body!.getReader();
     // Act
     writeFileSync(join(cwd, "docs/index.md"), PAGE.replace("# W", "# Changed"));
     const event = new TextDecoder().decode((await events.read()).value);
     const page = await (await fetch(`${origin}/`)).text();
-    proc.kill();
     // Assert
     expect([event, page.includes("Changed")]).toEqual(["data: reload\n\n", true]);
   });
@@ -260,13 +269,12 @@ describe("preview", () => {
   test("build --serve 中に frontmatter が不正になると、frontmatter-invalid を stderr に出し last の site を返し続ける", async () => {
     // Arrange
     const cwd = repository({ "docs/index.md": PAGE });
-    const { proc, until, origin } = await serve(cwd);
+    const { until, origin } = await serve(cwd);
     // Act
     writeFileSync(join(cwd, "docs/index.md"), "---\ntitle: a: b\n---\n# Broken\n");
     await until("error[frontmatter-invalid]");
     const home = await fetch(`${origin}/`);
     const page = await home.text();
-    proc.kill();
     // Assert
     expect([home.status, page.includes("<h1"), page.includes("Broken")]).toEqual([200, true, false]);
   });
