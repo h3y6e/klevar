@@ -47,5 +47,10 @@ impl.Bind(ref.component("cli").operation("run_cli")) {
         impl.symbol("root", "apps/cli/src/main.ts", purpose = "Root command under which the three subcommands are registered.")
         impl.symbol("debug", "apps/cli/src/main.ts", purpose = "Plugin that adds --debug and catches unexpected errors.")
     ]
-    unverified = [impl.Gap { reason = "No test runs the executable, so a changed exit code for invalid arguments or unexpected errors would pass the suite." }]
+    verified_by = [
+        impl.symbol("cli::help_init_lint_build_usage_version_package_version", "apps/cli/src/main.test.ts", purpose = "Runs --help and --version and asserts the usage lists init, lint, and build and the version is that of package.json.")
+        impl.symbol("cli::choices_format_command_exit_2", "apps/cli/src/main.test.ts", purpose = "Runs lint with a --format outside its choices and asserts exit code 2 without the command's output.")
+        impl.symbol("cli::error_error_debug_1_exit_1_debug_traceback", "apps/cli/src/main.test.ts", purpose = "Makes a subcommand throw and asserts the error line, the --debug hint, and exit code 1, and a traceback under --debug.")
+    ]
+    unverified = [impl.Gap { reason = "No test passes an unknown subcommand, an unknown option, or an extra positional, so their exit codes and the suggestion output are untested; none sets KLEVAR_DEBUG." }]
 }

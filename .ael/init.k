@@ -88,12 +88,19 @@ impl.Bind(ref.component("init").operation("apply")) {
 
 impl.Bind(ref.component("init").operation("run_init")) {
     code = [impl.symbol("init", "packages/init/src/command.ts", purpose = "Command definition whose run handler plans, applies, and prints.")]
-    unverified = [impl.Gap { reason = "No test runs the init command, so --dry-run writing files or a wrong printed verb would pass the suite." }]
+    verified_by = [
+        impl.symbol("init::init_dry_run_would_create_stdout", "apps/cli/src/main.test.ts", purpose = "Runs init --dry-run in an empty directory and asserts the Would create lines and that no file exists afterwards.")
+        impl.symbol("init::init_created_index_md_agents_md_kept", "apps/cli/src/main.test.ts", purpose = "Runs init twice and asserts the Created lines, the two files, and the Kept lines of the second run.")
+        impl.symbol("init::init_dry_run_json_changes_dry_run_json_stdout", "apps/cli/src/main.test.ts", purpose = "Runs init --dry-run --json over an existing AGENTS.md and asserts the changes and dry_run of the parsed stdout.")
+    ]
+    unverified = [impl.Gap { reason = "No test runs the init command over an existing AGENTS.md without --dry-run, so the Appended to line is untested; none sets KLEVAR_DRY_RUN or KLEVAR_JSON." }]
 }
 
 impl.Bind(ref.requirement("scaffold_bundle")) {
-    verified_by = [impl.symbol("init::okf_index_md_agents_md_wiki", "packages/init/src/init.test.ts", purpose = "Applies the plan in an empty repository and asserts the exact content of docs/index.md and AGENTS.md.")]
-    unverified = [impl.Gap { reason = "The test calls plan and apply; none runs the init command." }]
+    verified_by = [
+        impl.symbol("init::okf_index_md_agents_md_wiki", "packages/init/src/init.test.ts", purpose = "Applies the plan in an empty repository and asserts the exact content of docs/index.md and AGENTS.md.")
+        impl.symbol("init::init_created_index_md_agents_md_kept", "apps/cli/src/main.test.ts", purpose = "Runs the init command in an empty directory and asserts it writes docs/index.md and AGENTS.md.")
+    ]
 }
 
 impl.Bind(ref.invariant("init_keeps_existing_content")) {
@@ -101,7 +108,10 @@ impl.Bind(ref.invariant("init_keeps_existing_content")) {
 }
 
 impl.Bind(ref.invariant("init_is_idempotent")) {
-    verified_by = [impl.file("packages/init/src/init.test.ts", purpose = "The last test plans init a second time and asserts both actions are skip; its title has no ASCII word, so it has no symbol to anchor.")]
+    verified_by = [
+        impl.file("packages/init/src/init.test.ts", purpose = "The last test plans init a second time and asserts both actions are skip; its title has no ASCII word, so it has no symbol to anchor.")
+        impl.symbol("init::init_created_index_md_agents_md_kept", "apps/cli/src/main.test.ts", purpose = "Runs the init command twice and asserts the second run prints Kept for both files.")
+    ]
 }
 
 impl.Bind(ref.constraint("okf_v0_3")) {

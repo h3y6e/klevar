@@ -22,6 +22,11 @@ async function codes(files: Record<string, string>) {
   return diagnostics.map((d) => d.code);
 }
 
+async function findings(files: Record<string, string>) {
+  const { diagnostics } = unwrapOk(await check(wiki(files), { now: NOW }));
+  return diagnostics.map((d): string[] => [d.code, d.severity]);
+}
+
 const cited = (id: string, resource = `https://example.com/${id}`) =>
   `type: Concept\nsources:\n  - id: ${id}\n    resource: ${resource}`;
 
@@ -66,9 +71,9 @@ describe("frontmatter", () => {
     // Arrange
     const files = { "index.md": "# Wiki\n", "a.md": page("type: Concept") };
     // Act
-    const result = await codes(files);
+    const result = await findings(files);
     // Assert
-    expect(result).toEqual(["klevar(okf-version-missing)"]);
+    expect(result).toEqual([["klevar(okf-version-missing)", "warning"]]);
   });
 
   test("log.md が frontmatter を持つと、検査で reserved-file-invalid を報告する", async () => {
@@ -120,9 +125,9 @@ describe("frontmatter", () => {
     // Arrange
     const files = { "a.md": page("title: A") };
     // Act
-    const result = await codes(files);
+    const result = await findings(files);
     // Assert
-    expect(result).toEqual(["klevar(not-a-concept)"]);
+    expect(result).toEqual([["klevar(not-a-concept)", "warning"]]);
   });
 
   test("空の frontmatter を検査すると、type のない Markdown として扱う", async () => {
@@ -259,9 +264,9 @@ describe("仕様が定める値", () => {
       "a.md": page("type: Concept\nsources: [{ id: s, resource: a b }, { id: s, resource: c d }]", "A.[^s]\n\n[^s]: S"),
     };
     // Act
-    const result = await codes(files);
+    const result = await findings(files);
     // Assert
-    expect(result).toEqual(["klevar(source-id-duplicate)"]);
+    expect(result).toEqual([["klevar(source-id-duplicate)", "warning"]]);
   });
 
   test("Attested Computation に runtime や parameters の name と type がないと、検査で足りないキーを示す", async () => {
@@ -280,9 +285,9 @@ describe("仕様が定める値", () => {
     // Arrange
     const files = { "index.md": "---\nokf_version: 0.3\n---\n" };
     // Act
-    const result = await codes(files);
+    const result = await findings(files);
     // Assert
-    expect(result).toEqual(["klevar(okf-version-unquoted)"]);
+    expect(result).toEqual([["klevar(okf-version-unquoted)", "warning"]]);
   });
 });
 
@@ -335,6 +340,15 @@ describe("鮮度と廃止", () => {
     const result = await codes(files);
     // Assert
     expect(result).toEqual(expected as typeof result);
+  });
+
+  test("stale_after が過去の日付の page を検査すると、warning の stale を報告する", async () => {
+    // Arrange
+    const files = { "a.md": page("type: Concept\nstale_after: 2026-06-30") };
+    // Act
+    const result = await findings(files);
+    // Assert
+    expect(result).toEqual([["klevar(stale)", "warning"]]);
   });
 
   test("deprecated のページへのリンクがあると、検査で後継を示して警告する", async () => {
@@ -402,8 +416,8 @@ describe("脚注", () => {
     // Act
     const { diagnostics } = unwrapOk(await check(wiki(files)));
     // Assert
-    expect(diagnostics.map((d) => [d.code, d.message])).toEqual([
-      ["klevar(source-unused)", "source a is not cited by any footnote"],
+    expect(diagnostics.map((d) => [d.code, d.severity, d.message])).toEqual([
+      ["klevar(source-unused)", "warning", "source a is not cited by any footnote"],
     ]);
   });
 
@@ -443,9 +457,9 @@ describe("sources", () => {
     const resource = "https://github.com/o/r/blob/main/README.md";
     const files = { "a.md": page(cited("s", resource), "Claim.[^s]\n\n[^s]: Source.") };
     // Act
-    const result = await codes(files);
+    const result = await findings(files);
     // Assert
-    expect(result).toEqual(["klevar(source-not-permalink)"]);
+    expect(result).toEqual([["klevar(source-not-permalink)", "warning"]]);
   });
 
   test("GitHub の source がコミット SHA を指しているとき、検査で何も報告しない", async () => {
@@ -479,9 +493,13 @@ describe("パスのフィールド", () => {
     // Act
     const { diagnostics } = unwrapOk(await check(wiki(files)));
     // Assert
-    expect(diagnostics.map((d) => d.message)).toEqual([
-      "resource spec.md is neither a URL nor a file in the bundle",
-      "source n resource notes.md is neither a URL nor a file in the bundle",
+    expect(diagnostics.map((d) => [d.code, d.severity, d.message])).toEqual([
+      ["klevar(path-field-unresolved)", "warning", "resource spec.md is neither a URL nor a file in the bundle"],
+      [
+        "klevar(path-field-unresolved)",
+        "warning",
+        "source n resource notes.md is neither a URL nor a file in the bundle",
+      ],
     ]);
   });
 });
@@ -505,6 +523,17 @@ describe("リンク", () => {
     const result = await codes(files);
     // Assert
     expect(result).toEqual(["klevar(link-target-missing)"]);
+  });
+
+  test("存在しない image を検査すると、warning の link-target-missing を報告する", async () => {
+    // Arrange
+    const files = { "a.md": page("type: Concept", "![logo](logo.png)") };
+    // Act
+    const { diagnostics } = unwrapOk(await check(wiki(files)));
+    // Assert
+    expect(diagnostics.map((d) => [d.code, d.severity, d.message])).toEqual([
+      ["klevar(link-target-missing)", "warning", "Link target logo.png does not exist"],
+    ]);
   });
 
   test("パーセントエンコードされたリンクを検査すると、デコードしたパスで解決する", async () => {
@@ -576,9 +605,9 @@ describe("mermaid", () => {
     // Arrange
     const files = { "a.md": page("type: Concept", "```mermaid\nflowchart LR\n  A -->\n```") };
     // Act
-    const result = await codes(files);
+    const result = await findings(files);
     // Assert
-    expect(result).toEqual(["klevar(mermaid-invalid)"]);
+    expect(result).toEqual([["klevar(mermaid-invalid)", "error"]]);
   });
 
   test("解析できる mermaid ブロックを検査すると、何も報告しない", async () => {
@@ -605,9 +634,18 @@ describe("数式", () => {
     // Arrange
     const files = { "a.md": page("type: Concept", "Fine $x$ then $\\frac{1$.") };
     // Act
-    const result = await codes(files);
+    const result = await findings(files);
     // Assert
-    expect(result).toEqual(["klevar(math-invalid)"]);
+    expect(result).toEqual([["klevar(math-invalid)", "error"]]);
+  });
+
+  test("解析できない display math を検査すると、error の math-invalid を報告する", async () => {
+    // Arrange
+    const files = { "a.md": page("type: Concept", "$$\n\\frac{1\n$$") };
+    // Act
+    const result = await findings(files);
+    // Assert
+    expect(result).toEqual([["klevar(math-invalid)", "error"]]);
   });
 
   test("解析できる数式やコード内の数式を検査すると、何も報告しない", async () => {
@@ -691,8 +729,8 @@ describe("ディレクトリ", () => {
     // Act
     const { diagnostics } = unwrapOk(await check(wiki(files)));
     // Assert
-    expect(diagnostics.map((d) => [d.code, d.filename.endsWith("e.md")])).toEqual([
-      ["klevar(type-unlike-directory)", true],
+    expect(diagnostics.map((d) => [d.code, d.severity, d.filename.endsWith("e.md")])).toEqual([
+      ["klevar(type-unlike-directory)", "warning", true],
     ]);
   });
 });
