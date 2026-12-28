@@ -1,5 +1,6 @@
-import { stat } from "node:fs/promises";
-import { join, resolve, sep } from "node:path";
+import { existsSync } from "node:fs";
+import { realpath, stat } from "node:fs/promises";
+import { basename, dirname, join, resolve, sep } from "node:path";
 
 import { directoryFailure } from "@klevar/core/bundle";
 import { fail } from "@klevar/core/cli";
@@ -47,7 +48,7 @@ $ klevar build --dry-run`,
       const site = await renderSite(dir, { live: true });
       return isErr(site) ? fail(site.err, 1) : preview(dir, site.val, port);
     }
-    const [source, target] = [resolve(dir), resolve(out)];
+    const [source, target] = await Promise.all([physical(dir), physical(out)]);
     if (source === target || source.startsWith(target + sep) || target.startsWith(source + sep)) {
       return fail(
         {
@@ -81,3 +82,9 @@ $ klevar build --dry-run`,
     console.error(`Wrote ${site.val.size} files to ${out}/`);
   },
 });
+
+async function physical(path: string): Promise<string> {
+  const absolute = resolve(path);
+  if (existsSync(absolute)) return realpath(absolute);
+  return join(await physical(dirname(absolute)), basename(absolute));
+}
