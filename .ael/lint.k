@@ -60,11 +60,13 @@ _rules = [
         title = "Unparsable mermaid block"
         statement = "Lint reports an error for a mermaid code block on a page that cannot be parsed as a diagram."
         verifier = _test("mermaid::mermaid_mermaid_invalid", "Checks a page with a broken mermaid block and asserts the only code is mermaid-invalid.")
+        gap = "No test asserts the severity of this rule."
     }
     ext.LintRule("math-invalid") {
         title = "Unparsable math"
         statement = "Lint reports an error for inline or display math on a page that cannot be converted to MathML."
         verifier = _test("math_invalid", "Checks a page with broken TeX and asserts the only code is math-invalid.")
+        gap = "No test checks display math that cannot be converted, and none asserts the severity of this rule."
     }
     ext.LintRule("component-unrendered") {
         title = "Unrendered MDC component"
@@ -75,22 +77,26 @@ _rules = [
         title = "Missing OKF version"
         statement = "Lint warns when the index.md at the bundle root declares no okf_version in its frontmatter."
         verifier = _test("frontmatter::index_md_okf_version_okf_version_missing", "Checks a bundle whose root index.md has no okf_version and asserts the only code is okf-version-missing.")
+        gap = "No test asserts the severity of this rule."
     }
     ext.LintRule("okf-version-unquoted") {
         title = "Unquoted OKF version"
         statement = "Lint warns when the okf_version of the root index.md is not a string, as an unquoted number is."
         verifier = _test("okf_version_okf_version_missing_okf_version_unquoted", "Checks an unquoted okf_version and asserts okf-version-unquoted is reported in place of okf-version-missing.")
+        gap = "No test asserts the severity of this rule."
     }
     ext.LintRule("not-a-concept") {
         title = "Markdown without type"
         statement = "Lint warns for a Markdown file with no type that is neither a reserved file, AGENTS.md, nor under raw/."
         verifier = _test("frontmatter::type_markdown_not_a_concept", "Checks a Markdown file whose frontmatter has no type and asserts the only code is not-a-concept.")
+        gap = "No test asserts the severity of this rule."
     }
     ext.LintRule("type-unlike-directory") {
         title = "Type unlike its directory"
         statement = "Lint warns for a page whose type differs from the one that most pages in its directory share."
         description = "The rule applies to directories of at least three pages in which at least 80 percent share one type."
         verifier = _test("type_type_unlike_directory", "Checks a directory where one page has another type than the rest and asserts type-unlike-directory.")
+        gap = "No test asserts the severity of this rule."
     }
     ext.LintRule("status-unknown") {
         title = "Unknown status"
@@ -111,6 +117,7 @@ _rules = [
         title = "Stale page"
         statement = "Lint warns when the stale_after time of a page has been reached or passed."
         verifier = _table("The table test of stale_after expects stale when the time equals now and nothing one second before it.")
+        gap = "No test uses a stale_after that lies in the past, and none asserts the severity of this rule."
     }
     ext.LintRule("synonyms-malformed") {
         title = "Malformed synonyms"
@@ -146,16 +153,19 @@ _rules = [
         title = "Duplicate source id"
         statement = "Lint warns when two entries of sources on one page share an id."
         verifier = _test("id_source_2_source_id_duplicate", "Gives two sources the id s and asserts the only code is source-id-duplicate.")
+        gap = "No test asserts the severity of this rule."
     }
     ext.LintRule("source-unused") {
         title = "Uncited source"
         statement = "Lint warns for each source with an id that no footnote reference on the page cites."
         verifier = _test("source_id_source_unused", "Checks a page with a source no footnote references and asserts source-unused names its id.")
+        gap = "No test asserts the severity of this rule."
     }
     ext.LintRule("source-not-permalink") {
         title = "Source not a permalink"
         statement = "Lint warns when a GitHub blob or tree URL of a source points to a ref other than a commit SHA."
         verifier = _test("sources::github_source_source_not_permalink", "Checks a GitHub source that points to a branch and asserts source-not-permalink.")
+        gap = "No test asserts the severity of this rule."
     }
     ext.LintRule("footnote-undefined") {
         title = "Undefined footnote"
@@ -171,6 +181,7 @@ _rules = [
         title = "Missing link target"
         statement = "Lint warns for a link or image whose target is badly percent-encoded or is a missing file other than Markdown."
         verifier = _test("markdown_link_target_missing", "Links to a non-Markdown file that does not exist and asserts the only code is link-target-missing.")
+        gap = "No test links to an image that does not exist."
     }
     ext.LintRule("path-field-unresolved") {
         title = "Unresolved path field"
@@ -254,7 +265,8 @@ ael.Decision("deprecated_pages_claim_no_names") {
 
 ael.Decision("only_lint_judges_staleness") {
     title = "Only lint judges staleness"
-    statement = "Only lint decides whether stale_after is valid and has passed, while the site prints the value as written."
+    statement = "Only lint decides whether stale_after is valid and has passed, while the site prints the value without judging it."
+    description = "The site shortens a date-time for display and keeps the written value in the datetime attribute."
     rationale = "Lint already tells the maintainer, and the printed date tells the reader."
     rejected_alternatives = {
         reverification_notice = "A notice on the page asking for re-verification repeats what lint tells the maintainer and what the date tells the reader."

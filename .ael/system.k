@@ -126,14 +126,14 @@ ael.Decision("core_is_a_leaf") {
 ael.Decision("commands_share_only_core") {
     title = "Commands share only core"
     statement = "The build, init, and lint packages import no workspace package other than core."
-    rationale = "Each command package exports only the command defined in its src/command.ts, so a sibling has nothing to import but a whole command."
+    rationale = "Each command package exports only the command defined in its src/command.ts, so by package name a sibling can import only a whole command."
     governs = [ref.component("build"), ref.component("init"), ref.component("lint")]
 }
 
 ael.Decision("cli_composes_commands") {
     title = "CLI composes commands"
     statement = "Only apps/cli composes the init, lint, and build commands into the klevar executable."
-    rationale = "apps/cli declares a bin and no exports, and its main.ts registers the three commands as subcommands, so no package can import it by package name."
+    rationale = "apps/cli declares a bin and no exports, and its main.ts registers the three commands as subcommands."
     governs = [ref.component("cli"), ref.component("build"), ref.component("init"), ref.component("lint")]
 }
 
@@ -157,6 +157,6 @@ ael.Decision("synonyms_under_klevar_prefix") {
 ael.Decision("gunshi_release_candidate") {
     title = "Gunshi release candidate"
     statement = "klevar depends on gunshi and @gunshi/plugin-suggestion at 1.0.0-rc.13 instead of the version the latest dist-tag names."
-    rationale = "1.0.0-rc.13 is the newest published version, although the latest dist-tag points to 0.37.3."
+    rationale = "1.0.0-rc.13 was the newest published version when the dependencies were updated, although the latest dist-tag pointed to 0.37.3."
     governs = [ref.component("gunshi")]
 }

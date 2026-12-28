@@ -93,6 +93,7 @@ impl.Bind(ref.component("init").operation("run_init")) {
 
 impl.Bind(ref.requirement("scaffold_bundle")) {
     verified_by = [impl.symbol("init::okf_index_md_agents_md_wiki", "packages/init/src/init.test.ts", purpose = "Applies the plan in an empty repository and asserts the exact content of docs/index.md and AGENTS.md.")]
+    unverified = [impl.Gap { reason = "The test calls plan and apply; none runs the init command." }]
 }
 
 impl.Bind(ref.invariant("init_keeps_existing_content")) {
