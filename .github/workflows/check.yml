@@ -26,7 +26,7 @@ jobs:
       - run: bun test
       - run: arbitre
       - run: ael --no-daemon check --strict
-      - run: ael --no-daemon vet --json | jq -e '.divergences.total == 0'
+      - run: ael --no-daemon vet --json | jq -e '.divergences.total == 0 and (.advisories | length) == 0'
         shell: bash
       - run: bun klevar lint docs --deny-warnings
       - run: mise run okf docs

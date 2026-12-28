@@ -1,0 +1,467 @@
+{
+  "entities": {
+    "requirement.actor_invalid": {
+      "verifier_files": {
+        "packages/lint/src/check.test.ts": {
+          "content_hash": "195ebba72fd9fb0c0eea613a7d56f3cc1ee97bea4f153826bbd7cc23841cf31e"
+        }
+      }
+    },
+    "requirement.code_language_unknown": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::build_code_language_unknown": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "fdec2ecf98ec49c3d6f1eb7c66699f83898a45f03d59e8f468fbdab0675ad165"
+        }
+      }
+    },
+    "requirement.component_unrendered": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::mdc::component_unrendered": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "ac326d8a99df965403502b3c91a91d34bd461be8be34b0d1089a34092f06036a"
+        }
+      }
+    },
+    "requirement.footnote_source_unknown": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::source_footnote_source_unknown": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "ab2d157f0f7c76aa9f18b7ea4884f9152edeb302c19500feb988a7936855fa0b"
+        }
+      }
+    },
+    "requirement.footnote_undefined": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::footnote_undefined": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "0fd6f69de13af3f190c2913a1984f61e89cac43b8e36921753d6268bb9e75244"
+        }
+      }
+    },
+    "requirement.frontmatter_invalid": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::frontmatter::frontmatter_invalid": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "f2f8dcddc9748ebe5e78ff5a40b0b6e3589c5ef91a2c02e520a9739c84663f0b"
+        }
+      }
+    },
+    "requirement.link_target_deprecated": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::deprecated": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "caab1115805d9ece326b2b92837c15e3f2095251b8371be6e73a6bd2709af9b1"
+        }
+      }
+    },
+    "requirement.link_target_missing": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::markdown_link_target_missing": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "c6a8ba37fe7500d1ab087fe4a3fc2583a191cc34c6b65d06b18e335a68ff4354"
+        }
+      }
+    },
+    "requirement.math_invalid": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::math_invalid": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "29d5fbd6b39b29b25d6d16d036125165e7cf4833402a900b54b9b284c12ba2a6"
+        }
+      }
+    },
+    "requirement.mermaid_invalid": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::mermaid::mermaid_mermaid_invalid": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "b99f47e169dcc7e58e1ba9241c6b6a83ecc401d6307240ea81c4b063b1a0efca"
+        }
+      }
+    },
+    "requirement.name_duplicate": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::2_title_name_duplicate": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "0c25ca1bfe1df964a6f0a35ab94be5043b4bd4ae4d82fec48c9703662fde06be"
+        }
+      }
+    },
+    "requirement.not_a_concept": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::frontmatter::type_markdown_not_a_concept": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "b2ca08babca36933635b4f61296b0fc27b39cca3ea5c4161d3ed2ee9559cc9f2"
+        }
+      }
+    },
+    "requirement.okf_version_missing": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::frontmatter::index_md_okf_version_okf_version_missing": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "5a39002d6de037be7e2d5bbf2f4b77c7bbe43082fd1722278aa24ac2e68651b1"
+        }
+      }
+    },
+    "requirement.okf_version_unquoted": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::okf_version_okf_version_missing_okf_version_unquoted": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "c1eeabe428f6ee3d0b7486517b6e6c4c3c16650b10734edcedc06b8e8de4b7c7"
+        }
+      }
+    },
+    "requirement.output_collision": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::frontmatter::404_md_output_collision": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "b7d0412db1f17859467e8d84459559b4181e22f82c40eff85424dbcd7de72e31"
+        }
+      }
+    },
+    "requirement.path_field_unresolved": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::url_resource_path_field_unresolved": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "48019a28570b6cc21382b7fc9e421980ca78d1b29fb1e2c8a1c20c652e3aeb62"
+        }
+      }
+    },
+    "requirement.publish_static_site": {
+      "verifier_symbols": {
+        "packages::build::src::site.test::index_md_index_html_html": {
+          "file": "packages/build/src/site.test.ts",
+          "body_hash": "30eb52f490b5f9c9badfe8305e89c36b7a97d640036754e45a0d9df16d5a5f08"
+        }
+      }
+    },
+    "requirement.required_key_missing": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::attested_computation_runtime_parameters_name_type": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "e9f2acd1461964ec772466ee2e395c720316700c0f342a697af77509a5dd57c7"
+        }
+      }
+    },
+    "requirement.reserved_file_invalid": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::frontmatter::log_md_frontmatter_reserved_file_invalid": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "a79b86bde1197c0c7425feb3c3f7a8e092b0497b6750b8a9e6dd1af818605f82"
+        }
+      }
+    },
+    "requirement.scaffold_bundle": {
+      "verifier_symbols": {
+        "packages::init::src::init.test::init::okf_index_md_agents_md_wiki": {
+          "file": "packages/init/src/init.test.ts",
+          "body_hash": "c12cd72cf7da29a54a6382bc7da31cbc992ed051d2e14c6785cad4acf89d0056"
+        }
+      }
+    },
+    "requirement.source_id_duplicate": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::id_source_2_source_id_duplicate": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "5623121f6ce7b2357900d0111947063cc07b5303eb12f6088feaf46d557a93b4"
+        }
+      }
+    },
+    "requirement.source_not_permalink": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::sources::github_source_source_not_permalink": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "48e33cca5d8c26ffe144f145fadf640a1d203e95de1a6c59db41ffafca931e92"
+        }
+      }
+    },
+    "requirement.source_resource_missing": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::resource_source_source_resource_missing": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "b3e4fb9b557d733560154df713ffaa5be9f76656e4d1bdfc165a40ff48c2ca48"
+        }
+      }
+    },
+    "requirement.source_unused": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::source_id_source_unused": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "9730c28287851e046cdd39eed780d4949b9a5ff25ebc2a0e74a9a1751904e713"
+        }
+      }
+    },
+    "requirement.stale": {
+      "verifier_files": {
+        "packages/lint/src/check.test.ts": {
+          "content_hash": "195ebba72fd9fb0c0eea613a7d56f3cc1ee97bea4f153826bbd7cc23841cf31e"
+        }
+      }
+    },
+    "requirement.status_unknown": {
+      "verifier_files": {
+        "packages/lint/src/check.test.ts": {
+          "content_hash": "195ebba72fd9fb0c0eea613a7d56f3cc1ee97bea4f153826bbd7cc23841cf31e"
+        }
+      }
+    },
+    "requirement.superseded_by_unused": {
+      "verifier_files": {
+        "packages/lint/src/check.test.ts": {
+          "content_hash": "195ebba72fd9fb0c0eea613a7d56f3cc1ee97bea4f153826bbd7cc23841cf31e"
+        }
+      }
+    },
+    "requirement.synonyms_malformed": {
+      "verifier_files": {
+        "packages/lint/src/check.test.ts": {
+          "content_hash": "195ebba72fd9fb0c0eea613a7d56f3cc1ee97bea4f153826bbd7cc23841cf31e"
+        }
+      }
+    },
+    "requirement.timestamp_invalid": {
+      "verifier_files": {
+        "packages/lint/src/check.test.ts": {
+          "content_hash": "195ebba72fd9fb0c0eea613a7d56f3cc1ee97bea4f153826bbd7cc23841cf31e"
+        }
+      }
+    },
+    "requirement.type_unlike_directory": {
+      "verifier_symbols": {
+        "packages::lint::src::check.test::type_type_unlike_directory": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "a3bca2688576aed747448cb5eea7fc311c00243d420be7cc22b873f35d195754"
+        }
+      }
+    },
+    "constraint.okf_v0_3": {
+      "verifier_symbols": {
+        "packages::init::src::init.test::init::okf_index_md_agents_md_wiki": {
+          "file": "packages/init/src/init.test.ts",
+          "body_hash": "c12cd72cf7da29a54a6382bc7da31cbc992ed051d2e14c6785cad4acf89d0056"
+        }
+      }
+    },
+    "invariant.init_is_idempotent": {
+      "verifier_files": {
+        "packages/init/src/init.test.ts": {
+          "content_hash": "ef3e063741b7add3ae15a7c04caa9259a28461fe0a19980ee7d7f33c0b449e95"
+        }
+      }
+    },
+    "invariant.init_keeps_existing_content": {
+      "verifier_symbols": {
+        "packages::init::src::init.test::init::agents_md_wiki_index_md": {
+          "file": "packages/init/src/init.test.ts",
+          "body_hash": "d6591f77236e162035acc1cd51e0be2ddd4456316e5cf0e4c6fae1a623c44fb9"
+        }
+      }
+    },
+    "invariant.output_paths_are_unique": {
+      "verifier_symbols": {
+        "packages::build::src::site.test::2": {
+          "file": "packages/build/src/site.test.ts",
+          "body_hash": "84ec4435e8acf3fbe7751cbd605fb14adcb33541f11beb9da9a1733e37509d66"
+        },
+        "packages::build::src::site.test::404_404_md": {
+          "file": "packages/build/src/site.test.ts",
+          "body_hash": "f9885e056fe10bd242a829e7d812860e1650ecf986fd1967592fa0ce57d89abc"
+        }
+      }
+    },
+    "component.core": {
+      "signatures": {
+        "packages::core::src::semantics::currentVerification": {
+          "file": "packages/core/src/semantics.ts",
+          "signature_hash": "fd20180e9a57a28e93a98a0339fcab2aa84cc860ebec5fa97f48baa3640b8254"
+        }
+      }
+    },
+    "interface.lint_diagnostics": {
+      "signatures": {
+        "packages::lint::src::check::Diagnostic": {
+          "file": "packages/lint/src/check.ts",
+          "signature_hash": "a3419dffc99872ab39b30b339c22ed60889e5bd468213a00d643a311430e2f2b"
+        },
+        "packages::lint::src::check::RULES": {
+          "file": "packages/lint/src/check.ts",
+          "signature_hash": "61ce66c34af01d814d356de86be5c842d2d5c3aa6e4b212a6dfd52e1ffa440c0"
+        }
+      }
+    },
+    "interface.static_site": {
+      "signatures": {
+        "packages::build::src::site::MARKER": {
+          "file": "packages/build/src/site.ts",
+          "signature_hash": "ee46af066d093e6faaaea07b28c8c99accd4fb2735d205c4e70d80df7a991316"
+        },
+        "packages::build::src::site::Site": {
+          "file": "packages/build/src/site.ts",
+          "signature_hash": "50f8e752f2079b8bdc5c881804866b0cddcc5ff6a027d3b694d1251517b26963"
+        }
+      }
+    },
+    "operation.build::preview": {
+      "signatures": {
+        "packages::build::src::serve::preview": {
+          "file": "packages/build/src/serve.ts",
+          "signature_hash": "187050b5dcca452ae17a952cf45363289a4b31f3cf7771d2db769f8a47870b79"
+        }
+      }
+    },
+    "operation.build::render_site": {
+      "signatures": {
+        "packages::build::src::site::backlinks": {
+          "file": "packages/build/src/site.ts",
+          "signature_hash": "02a4906fce8ceeedd0a26211d90bf641cf1cad4e75f9963cb95795a79ebd89fd"
+        },
+        "packages::build::src::site::closing": {
+          "file": "packages/build/src/site.ts",
+          "signature_hash": "032115d09fb29995602f1139444ebc959d94ba7c9ddbfe93aca25ab49b7ad174"
+        },
+        "packages::build::src::site::footnotes": {
+          "file": "packages/build/src/site.ts",
+          "signature_hash": "a337592c3517c877b3b8c0f520a8058181ccd1688914e5be96254a39da831371"
+        },
+        "packages::build::src::site::renderSite": {
+          "file": "packages/build/src/site.ts",
+          "signature_hash": "b8f9ba0a535f4adc8888136f96b1d505d149094e5bd68d3c26c402e77fc0c5f9"
+        },
+        "packages::build::src::site::statusPill": {
+          "file": "packages/build/src/site.ts",
+          "signature_hash": "6ec42c3782bd1c3a60fe1478a05796c5fe40a776d895df9695dc3ddb6b6b3947"
+        },
+        "packages::build::src::site::tagPaths": {
+          "file": "packages/build/src/site.ts",
+          "signature_hash": "f3574000738b3fe409387b130309930154aab18d0a4aaa140fb57394ca88ec11"
+        }
+      },
+      "verifier_symbols": {
+        "packages::build::src::site.test::concept_title": {
+          "file": "packages/build/src/site.test.ts",
+          "body_hash": "f7f66656a13c88d28de3ec3129ca275951557f1f1f9a75c923a433a74be1b400"
+        },
+        "packages::build::src::site.test::http_https_mailto": {
+          "file": "packages/build/src/site.test.ts",
+          "body_hash": "92f4417b8468872f9a56e54fc0db4eea4c984ab4aee3145b27207a06cb013bcb"
+        },
+        "packages::build::src::site.test::okf::type_markdown_log_md": {
+          "file": "packages/build/src/site.test.ts",
+          "body_hash": "40f5d776f61a24b66100f63e2ed5c0eca7cbdf3da448e77a107fd78be1ebd2e5"
+        },
+        "packages::build::src::site.test::stale_after_generated_by_stale_after": {
+          "file": "packages/build/src/site.test.ts",
+          "body_hash": "4358a61618f1690cc8536fb62df1ee10bc498a3247b61f4072a72adb9e505874"
+        }
+      }
+    },
+    "operation.build::run_build": {
+      "signatures": {
+        "packages::build::src::command::build": {
+          "file": "packages/build/src/command.ts",
+          "signature_hash": "0e7eb9ecb23c6d778ae0bb7591969b2729e244d823e946d69c36fb901fbd78f8"
+        }
+      }
+    },
+    "operation.build::write_site": {
+      "signatures": {
+        "packages::build::src::site::writeSite": {
+          "file": "packages/build/src/site.ts",
+          "signature_hash": "a4fd150bb5703ffedf6b9b6d9d0a92e74bcac01b33d0cd97e31183376850e2f6"
+        }
+      }
+    },
+    "operation.cli::run_cli": {
+      "signatures": {
+        "apps::cli::src::main::debug": {
+          "file": "apps/cli/src/main.ts",
+          "signature_hash": "58fdcaf7e53c2085902d5e055c6b515af7b629c3fd06c168405af5b2490dcff4"
+        },
+        "apps::cli::src::main::root": {
+          "file": "apps/cli/src/main.ts",
+          "signature_hash": "0387ed7eaed7685a21798e95b638f52655389b1b057e223e0b724bdcc8541858"
+        }
+      }
+    },
+    "operation.core::read_markdown": {
+      "signatures": {
+        "packages::core::src::markdown::parse": {
+          "file": "packages/core/src/markdown.ts",
+          "signature_hash": "1d485c45c67343c69ce0105105fa423104a889c1bdd9bfadc213aee12498cc4c"
+        },
+        "packages::core::src::markdown::readMarkdown": {
+          "file": "packages/core/src/markdown.ts",
+          "signature_hash": "cde6fd80ef53f35addbf2044a06158f4a6d86c0dfef9b0d456e3e7be66b9c0e9"
+        }
+      },
+      "verifier_symbols": {
+        "packages::lint::src::check.test::frontmatter::2_frontmatter_frontmatter_invalid": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "e2367fd1aa9c81f13f843872359d181b3a0cfb9353512186b3919e4a88b7d4a8"
+        }
+      }
+    },
+    "operation.core::report_failure": {
+      "signatures": {
+        "packages::core::src::cli::fail": {
+          "file": "packages/core/src/cli.ts",
+          "signature_hash": "8694c923e1a5e2bf906edc21b7eb13fd9062fbaeaea88c662fdfb653766d1420"
+        },
+        "packages::core::src::cli::formatFailure": {
+          "file": "packages/core/src/cli.ts",
+          "signature_hash": "87bd1c996bebfa26a87084b32bb1e2ef73a23da2adacf66f462d8f4bc9072b6b"
+        }
+      }
+    },
+    "operation.init::apply": {
+      "signatures": {
+        "packages::init::src::init::apply": {
+          "file": "packages/init/src/init.ts",
+          "signature_hash": "78fc78231a10eaac082e23876955ae6d58cbfa2df23c21165b55e5954033a58b"
+        }
+      }
+    },
+    "operation.init::plan": {
+      "signatures": {
+        "packages::init::src::init::Change": {
+          "file": "packages/init/src/init.ts",
+          "signature_hash": "759927ef3bb31a439d0a00a123ca5d79e0ffc232251936e9b77a466b56313c64"
+        },
+        "packages::init::src::init::plan": {
+          "file": "packages/init/src/init.ts",
+          "signature_hash": "aea288b598280252be298e79ae900a89c73f482f54e69b5d81e8615ed7f40dbd"
+        }
+      }
+    },
+    "operation.init::run_init": {
+      "signatures": {
+        "packages::init::src::command::init": {
+          "file": "packages/init/src/command.ts",
+          "signature_hash": "b87e9541923740bf4f05218f2efd45a7f2fc99abeb57dfdbf4df23de2d6b60b3"
+        }
+      }
+    },
+    "operation.lint::check": {
+      "signatures": {
+        "packages::lint::src::check::check": {
+          "file": "packages/lint/src/check.ts",
+          "signature_hash": "f1376dfa4811033c54a24417e493e261703a106a4ea11f2f23df8350c73f5941"
+        }
+      },
+      "verifier_symbols": {
+        "packages::lint::src::check.test::dir_not_found": {
+          "file": "packages/lint/src/check.test.ts",
+          "body_hash": "ebb2eab6fa3ba82e348f886c39786fd52666209221e498a9cdde5a8038cd4128"
+        }
+      }
+    },
+    "operation.lint::run_lint": {
+      "signatures": {
+        "packages::lint::src::command::lint": {
+          "file": "packages/lint/src/command.ts",
+          "signature_hash": "d93408ff8e2283ce55be0bd3f2d459410826aaaa66ea374c2dcdc2d9c93eb120"
+        }
+      }
+    }
+  }
+}
