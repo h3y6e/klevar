@@ -247,7 +247,7 @@ ael.Decision("any_unknown_tag_is_a_component") {
 ael.Decision("deprecated_pages_claim_no_names") {
     title = "Deprecated pages claim no names"
     statement = "The duplicate name check ignores the titles and synonyms of deprecated pages."
-    rationale = "OKF section 5.4 keeps a stub with the same title at the old path of a moved page."
+    rationale = "OKF section 5.4 keeps a short deprecated concept at the old path of a moved page, and that concept may still have the title of its replacement."
     motivated_by = [ref.constraint("okf_v0_3")]
     governs = [ref.requirement("name_duplicate")]
 }
