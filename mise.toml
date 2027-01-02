@@ -2,6 +2,7 @@
 agent-browser = "0.45.1"
 arbitre = "3.1.0"
 bun = "1.5.0"
+"github:0xff-ai/ael" = "0.3.0"
 uv = "0.14.0"
 
 [tasks.build]
@@ -28,6 +29,18 @@ for target in ${usage_target:-linux-x64 linux-arm64 linux-x64-musl linux-arm64-m
   esac
 done
 '''
+
+[tasks.ael-rules]
+description = "Check that the lint rules in the AEL spec match RULES in packages/lint/src/check.ts"
+run = """
+set -eu
+code=$(mktemp)
+spec=$(mktemp)
+bun -e 'import { RULES } from "./packages/lint/src/check.ts"; for (const [code, severity] of Object.entries(RULES)) console.log(code, severity)' | LC_ALL=C sort > "$code"
+ael --no-daemon inspect --kind requirement --json | jq -r '.entities[] | select(.subtype == "lint_rule") | "\\(.extra.diagnostic) \\(.extra.severity)"' | LC_ALL=C sort > "$spec"
+test -s "$code"
+diff "$code" "$spec"
+"""
 
 [tasks.okf]
 description = "Check a bundle with the official OKF v0.3 validator"
