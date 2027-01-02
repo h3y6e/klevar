@@ -68,5 +68,5 @@ impl.Bind(ref.component("core").operation("report_failure")) {
         impl.symbol("fail", "packages/core/src/cli.ts", purpose = "Prints the failure and sets the exit code.")
         impl.symbol("formatFailure", "packages/core/src/cli.ts", purpose = "Formats the error and fix lines.")
     ]
-    unverified = [impl.Gap { reason = "No test calls fail or formatFailure, so a changed stderr format would pass the suite." }]
+    verified_by = [impl.symbol("build::bundle_directory_build_dir_not_found_fix_stderr_exit_2", "apps/cli/src/main.test.ts", purpose = "Runs build on a missing directory and asserts the error[dir-not-found] line and the fix line on stderr and exit code 2.")]
 }

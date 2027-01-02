@@ -43,12 +43,13 @@ schema LintRule[code: str](ael.Requirement):
     severity: "error" | "warning" = RULES[code]
     # Test that asserts check() reports this code; lint.k turns it into the rule's verified_by.
     verifier: impl.Symbol | impl.File
-    # What the verifier leaves unasserted about this rule, if anything; lint.k turns it into the rule's unverified gap.
-    gap?: str
+    # Further tests of the same file that cover cases the verifier does not; lint.k appends them to verified_by.
+    also: [impl.Symbol | impl.File] = []
+    _files: [str] = [t.path if t.kind == "file" else t.file for t in [verifier] + also]
 
     check:
         code in RULES, "a LintRule must name a diagnostic code of RULES in packages/lint/src/check.ts"
-        (verifier.path if verifier.kind == "file" else verifier.file) == "packages/lint/src/check.test.ts", "a LintRule verifier must be a test in packages/lint/src/check.test.ts"
+        all file in _files { file == "packages/lint/src/check.test.ts" }, "a LintRule verifier must be a test in packages/lint/src/check.test.ts"
 
 schema LintCatalog[slug: str](ael.Interface):
     """The set of diagnostics klevar lint can report, as callers see them in its output."""

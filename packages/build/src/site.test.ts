@@ -383,7 +383,11 @@ describe("出典のリンク", () => {
     // Act
     const page = text(unwrapOk(await renderSite(dir)).get("a.html"));
     // Assert
-    expect([page.includes("javascript:"), page.includes('href="mailto:a@example.com"')]).toEqual([false, true]);
+    expect([
+      page.includes("javascript:"),
+      page.includes("<p>x <a"),
+      page.includes('href="mailto:a@example.com"'),
+    ]).toEqual([false, true, true]);
   });
 
   test("見出しのない下位の index.md は、ディレクトリ名をタイトルにする", async () => {
@@ -758,6 +762,15 @@ describe("パス", () => {
   test("2 つのファイルが同じ出力パスに書き出されるとき、ビルドは失敗する", async () => {
     // Arrange
     const dir = wiki({ "index.md": "# A", "index.html": "<p>B</p>" });
+    // Act
+    const result = await renderSite(dir);
+    // Assert
+    expect([isErr(result), unwrapErr(result).code]).toEqual([true, "output-collision"]);
+  });
+
+  test("_klevar 配下に file がある bundle を renderSite すると、output-collision で失敗する", async () => {
+    // Arrange
+    const dir = wiki({ "index.md": "# A", "_klevar/style.css": "" });
     // Act
     const result = await renderSite(dir);
     // Assert

@@ -59,14 +59,13 @@ _rules = [
     ext.LintRule("mermaid-invalid") {
         title = "Unparsable mermaid block"
         statement = "Lint reports an error for a mermaid code block on a page that cannot be parsed as a diagram."
-        verifier = _test("mermaid::mermaid_mermaid_invalid", "Checks a page with a broken mermaid block and asserts the only code is mermaid-invalid.")
-        gap = "No test asserts the severity of this rule."
+        verifier = _test("mermaid::mermaid_mermaid_invalid", "Checks a page with a broken mermaid block and asserts the only finding is mermaid-invalid as an error.")
     }
     ext.LintRule("math-invalid") {
         title = "Unparsable math"
         statement = "Lint reports an error for inline or display math on a page that cannot be converted to MathML."
-        verifier = _test("math_invalid", "Checks a page with broken TeX and asserts the only code is math-invalid.")
-        gap = "No test checks display math that cannot be converted, and none asserts the severity of this rule."
+        verifier = _test("math_invalid", "Checks a page with broken inline TeX and asserts the only finding is math-invalid as an error.")
+        also = [_test("display_math_error_math_invalid", "Checks display math that cannot be converted and asserts the only finding is math-invalid as an error.")]
     }
     ext.LintRule("component-unrendered") {
         title = "Unrendered MDC component"
@@ -76,27 +75,23 @@ _rules = [
     ext.LintRule("okf-version-missing") {
         title = "Missing OKF version"
         statement = "Lint warns when the index.md at the bundle root declares no okf_version in its frontmatter."
-        verifier = _test("frontmatter::index_md_okf_version_okf_version_missing", "Checks a bundle whose root index.md has no okf_version and asserts the only code is okf-version-missing.")
-        gap = "No test asserts the severity of this rule."
+        verifier = _test("frontmatter::index_md_okf_version_okf_version_missing", "Checks a bundle whose root index.md has no okf_version and asserts the only finding is okf-version-missing as a warning.")
     }
     ext.LintRule("okf-version-unquoted") {
         title = "Unquoted OKF version"
         statement = "Lint warns when the okf_version of the root index.md is not a string, as an unquoted number is."
-        verifier = _test("okf_version_okf_version_missing_okf_version_unquoted", "Checks an unquoted okf_version and asserts okf-version-unquoted is reported in place of okf-version-missing.")
-        gap = "No test asserts the severity of this rule."
+        verifier = _test("okf_version_okf_version_missing_okf_version_unquoted", "Checks an unquoted okf_version and asserts the only finding is okf-version-unquoted as a warning, in place of okf-version-missing.")
     }
     ext.LintRule("not-a-concept") {
         title = "Markdown without type"
         statement = "Lint warns for a Markdown file with no type that is neither a reserved file, AGENTS.md, nor under raw/."
-        verifier = _test("frontmatter::type_markdown_not_a_concept", "Checks a Markdown file whose frontmatter has no type and asserts the only code is not-a-concept.")
-        gap = "No test asserts the severity of this rule."
+        verifier = _test("frontmatter::type_markdown_not_a_concept", "Checks a Markdown file whose frontmatter has no type and asserts the only finding is not-a-concept as a warning.")
     }
     ext.LintRule("type-unlike-directory") {
         title = "Type unlike its directory"
         statement = "Lint warns for a page whose type differs from the one that most pages in its directory share."
         description = "The rule applies to directories of at least three pages in which at least 80 percent share one type."
-        verifier = _test("type_type_unlike_directory", "Checks a directory where one page has another type than the rest and asserts type-unlike-directory.")
-        gap = "No test asserts the severity of this rule."
+        verifier = _test("type_type_unlike_directory", "Checks a directory where one page has another type than the rest and asserts type-unlike-directory as a warning.")
     }
     ext.LintRule("status-unknown") {
         title = "Unknown status"
@@ -116,8 +111,8 @@ _rules = [
     ext.LintRule("stale") {
         title = "Stale page"
         statement = "Lint warns when the stale_after time of a page has been reached or passed."
-        verifier = _table("The table test of stale_after expects stale when the time equals now and nothing one second before it.")
-        gap = "No test uses a stale_after that lies in the past, and none asserts the severity of this rule."
+        verifier = _test("stale_after_page_warning_stale", "Checks a page whose stale_after is a past date and asserts the only finding is stale as a warning.")
+        also = [_table("The table test of stale_after expects stale when the time equals now and nothing one second before it.")]
     }
     ext.LintRule("synonyms-malformed") {
         title = "Malformed synonyms"
@@ -152,20 +147,17 @@ _rules = [
     ext.LintRule("source-id-duplicate") {
         title = "Duplicate source id"
         statement = "Lint warns when two entries of sources on one page share an id."
-        verifier = _test("id_source_2_source_id_duplicate", "Gives two sources the id s and asserts the only code is source-id-duplicate.")
-        gap = "No test asserts the severity of this rule."
+        verifier = _test("id_source_2_source_id_duplicate", "Gives two sources the id s and asserts the only finding is source-id-duplicate as a warning.")
     }
     ext.LintRule("source-unused") {
         title = "Uncited source"
         statement = "Lint warns for each source with an id that no footnote reference on the page cites."
-        verifier = _test("source_id_source_unused", "Checks a page with a source no footnote references and asserts source-unused names its id.")
-        gap = "No test asserts the severity of this rule."
+        verifier = _test("source_id_source_unused", "Checks a page with a source no footnote references and asserts source-unused as a warning that names its id.")
     }
     ext.LintRule("source-not-permalink") {
         title = "Source not a permalink"
         statement = "Lint warns when a GitHub blob or tree URL of a source points to a ref other than a commit SHA."
-        verifier = _test("sources::github_source_source_not_permalink", "Checks a GitHub source that points to a branch and asserts source-not-permalink.")
-        gap = "No test asserts the severity of this rule."
+        verifier = _test("sources::github_source_source_not_permalink", "Checks a GitHub source that points to a branch and asserts the only finding is source-not-permalink as a warning.")
     }
     ext.LintRule("footnote-undefined") {
         title = "Undefined footnote"
@@ -181,13 +173,12 @@ _rules = [
         title = "Missing link target"
         statement = "Lint warns for a link or image whose target is badly percent-encoded or is a missing file other than Markdown."
         verifier = _test("markdown_link_target_missing", "Links to a non-Markdown file that does not exist and asserts the only code is link-target-missing.")
-        gap = "No test links to an image that does not exist."
+        also = [_test("image_warning_link_target_missing", "Embeds an image that does not exist and asserts the only finding is link-target-missing as a warning.")]
     }
     ext.LintRule("path-field-unresolved") {
         title = "Unresolved path field"
         statement = "Lint warns when a frontmatter path field is neither a URL nor a file that exists in the bundle."
-        verifier = _test("url_resource_path_field_unresolved", "Sets a page resource and a source resource that resolve to no bundle file and asserts the two messages of this rule.")
-        gap = "The test asserts the messages only, so a wrong code or severity for this rule would pass the suite."
+        verifier = _test("url_resource_path_field_unresolved", "Sets a page resource and a source resource that resolve to no bundle file and asserts two path-field-unresolved warnings with their messages.")
     }
     ext.LintRule("code-language-unknown") {
         title = "Unknown code language"
@@ -197,9 +188,7 @@ _rules = [
 ]
 
 _rule_binds = [impl.Bind(ref.requirement(rule.id)) {
-    verified_by = [rule.verifier]
-    if rule.gap:
-        unverified = [impl.Gap { reason = rule.gap }]
+    verified_by = [rule.verifier] + rule.also
 } for rule in _rules]
 
 ext.LintCatalog("lint_diagnostics") {
@@ -290,13 +279,20 @@ impl.Bind(ref.component("lint").operation("check")) {
 
 impl.Bind(ref.component("lint").operation("run_lint")) {
     code = [impl.symbol("lint", "packages/lint/src/command.ts", purpose = "Command definition whose run handler picks the format and sets the exit code.")]
-    unverified = [impl.Gap { reason = "No test runs the lint command, so a wrong exit code or a broken json or github format would pass the suite." }]
+    verified_by = [
+        impl.symbol("lint::error_bundle_lint_default_format_diagnostic_stdout_stderr_exit_1", "apps/cli/src/main.test.ts", purpose = "Runs lint on a bundle with an error and asserts the default-format line on stdout, the count on stderr, and exit code 1.")
+        impl.symbol("lint::warning_bundle_lint_exit_0_deny_warnings_exit_1", "apps/cli/src/main.test.ts", purpose = "Runs lint on a bundle with only a warning and asserts exit code 0, and 1 under --deny-warnings.")
+        impl.symbol("lint::lint_json_diagnostics_number_of_files_number_of_rules_json_stdout", "apps/cli/src/main.test.ts", purpose = "Runs lint --json and asserts the parsed stdout holds diagnostics, number_of_files, and number_of_rules.")
+        impl.symbol("lint::github_actions_true_lint_github_format_workflow_command", "apps/cli/src/main.test.ts", purpose = "Runs lint with GITHUB_ACTIONS=true and asserts stdout is a workflow command.")
+        impl.symbol("lint::bundle_directory_lint_json_dir_not_found_error_object_stdout_exit_2", "apps/cli/src/main.test.ts", purpose = "Runs lint --json on a missing directory and asserts the error object on stdout and exit code 2.")
+    ]
+    unverified = [impl.Gap { reason = "No test sets KLEVAR_FORMAT, KLEVAR_JSON, or KLEVAR_DENY_WARNINGS, or passes --format together with --json." }]
 }
 
 impl.Bind(ref.invariant("lint_is_read_only")) {
-    unverified = [impl.Gap { reason = "No test compares the bundle before and after a check, so a write added to check() or to the core functions it calls would pass the suite." }]
+    verified_by = [impl.symbol("lint::error_warning_bundle_lint_bundle_byte", "apps/cli/src/main.test.ts", purpose = "Runs lint on a bundle with an error and a warning and asserts every file under the working directory is byte-identical afterwards.")]
 }
 
 impl.Bind(ref.requirement("check_bundle")) {
-    unverified = [impl.Gap { reason = "The tests cover check() rule by rule; none asserts the printed output or exit code of the command." }]
+    verified_by = [impl.symbol("lint::error_bundle_lint_default_format_diagnostic_stdout_stderr_exit_1", "apps/cli/src/main.test.ts", purpose = "Runs lint on a bundle with an error and asserts the printed diagnostic, the count, and exit code 1.")]
 }
